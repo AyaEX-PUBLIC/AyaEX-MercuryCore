@@ -295,6 +295,15 @@ they join, so changing it doesn't restart a running server.
   `Content-Length` can't make a handler buffer an unbounded body. Caddy also
   applies read/write timeouts, per-client rate limits on authentication and
   applications, and a concurrency backstop to both instances.
+- Registering and applying to join need a proof of work
+  (`Site/src/lib/server/pow.ts`): the page fetches a signed, single-use
+  challenge from `/api/pow` and finds a nonce for it on Web Workers while the
+  form is filled in. The difficulty (zero bits of SHA-256) goes up by one for
+  every few attempts in the last hours, between a minimum and a maximum, all
+  set per action in Admin > Invites (`stuff:pow`). Only attempts that passed
+  it count (`powAttempt`), so fetching challenges can't raise it for others.
+  Challenges are signed with a key made at startup: a restart invalidates
+  them, and the page fetches a new one.
 - Place files are only served to the gameserver hosting the place (`ASSET_KEY`
   plus the `token` in its map URL), the place's owner and moderators. The host
   script from `/game/{id}/serve` carries the place's server ticket and that

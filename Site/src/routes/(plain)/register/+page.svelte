@@ -5,15 +5,25 @@
 	import Head from "$components/Head.svelte"
 	import PhraseMaker from "$components/PhraseMaker.svelte"
 	import { answer, authApi } from "$lib/authClient"
+	import { Pow } from "$lib/powClient.svelte"
 	import LoginShell from "../LoginShell.svelte"
 
 	const { data } = $props()
 
 	type Errors = { username?: string; email?: string; regkey?: string }
 
+	// the proof of work that keeps bots out, solved in the background while
+	// the details and the phrase are filled in
+	const pow = new Pow("register")
+	let checking = $state(false)
+
 	// the forms below need JavaScript, so wait for it before allowing submits
 	let ready = $state(false)
-	onMount(() => (ready = true))
+	onMount(() => {
+		ready = true
+		if (!data.users || data.mode !== "closed") pow.start()
+		return () => pow.stop()
+	})
 
 	// an invite link (or an accepted application) fills these in
 	const params = page.url.searchParams
@@ -44,21 +54,39 @@
 		busy = false
 	}
 
+	/** Sends the registration with its proof of work, and a new proof once
+	 * if the site refused that one (it expired, or the site restarted) */
+	async function send(phrase: string, retry = true): Promise<{ errors?: Errors }> {
+		checking = pow.status !== "ready" && pow.status !== "off"
+		const proof = await pow.proof().finally(() => (checking = false))
+		try {
+			return await authApi<{ errors?: Errors }>("register", {
+				...details,
+				...(await answer(phrase, "register")),
+				powToken: proof?.token,
+				powNonce: proof?.nonce
+			})
+		} catch (e) {
+			if (!retry || (e as { status?: number }).status !== 428) throw e
+			pow.start()
+			return await send(phrase, false)
+		}
+	}
+
 	async function create(phrase: string) {
 		busy = true
 		error = ""
 		try {
-			const result = await authApi<{ errors?: Errors }>("register", {
-				...details,
-				...(await answer(phrase, "register"))
-			})
+			const result = await send(phrase)
 			if (result.errors) {
 				// e.g. someone took the username meanwhile
 				errors = result.errors
 				step = "details"
+				pow.start() // each proof works once
 			} else await goto("/home", { invalidateAll: true })
 		} catch (e) {
 			error = (e as Error).message
+			pow.start()
 		}
 		busy = false
 	}
@@ -130,6 +158,11 @@
 		{/if}
 	{:else}
 		<PhraseMaker action="Create account" {busy} {error} oncomplete={create} />
+		{#if checking}
+			<p class="text-sm grey-text pt-3">
+				Making sure you're not a bot... {Math.floor(pow.progress * 100)}%
+			</p>
+		{/if}
 		<button
 			type="button"
 			class="btn btn-sm btn-tertiary mt-4"

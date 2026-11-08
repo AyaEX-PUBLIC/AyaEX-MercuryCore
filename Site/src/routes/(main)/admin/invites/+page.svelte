@@ -6,6 +6,7 @@
 	import SidebarShell from "$components/SidebarShell.svelte"
 	import Tab from "$components/Tab.svelte"
 	import TabData from "$components/TabData"
+	import { Pow } from "$lib/powClient.svelte"
 	import type { TreeNode } from "$lib/server/invites"
 
 	const { data, form } = $props()
@@ -19,7 +20,33 @@
 	)
 
 	let s = $derived(data.settings)
+	let p = $derived(data.pow)
 	let pending = $derived(data.applications.pending)
+
+	const powActions = [
+		["register", "Registration"],
+		["apply", "Applications"]
+	] as const
+	// hashes a second on this device, once measured with the real solver
+	let rate = $state(0)
+	let measuring = $state(false)
+	const meter = new Pow("register")
+	async function measure() {
+		measuring = true
+		rate = await meter.measure()
+		measuring = false
+	}
+	const time = (s: number) =>
+		s < 1 ? "under a second" : s < 90 ? `${Math.round(s)} s` : `${Math.round(s / 60)} min`
+	/** The work a difficulty takes on average */
+	function work(bits: number) {
+		const hashes = 2 ** bits
+		const amount =
+			hashes >= 1e6
+				? `${(hashes / 1e6).toFixed(hashes >= 1e7 ? 0 : 1)} million`
+				: `${Math.round(hashes / 1e3)} thousand`
+		return `about ${amount} hashes${rate ? `, ${time(hashes / rate)} on this device` : ""}`
+	}
 	let reviewed = $derived(data.applications.reviewed)
 
 	const date = (d: Date | string) => new Date(d).toLocaleDateString()
@@ -233,6 +260,79 @@
 				</p>
 			{/if}
 		</section>
+
+		<section class="panel mt-4">
+			<div class="panel-head"><span>Proof of work</span></div>
+			<div class="p-4">
+				<p class="help pb-2">
+					Before registering or applying to join, a browser has to find a
+					number whose SHA-256 hash starts with some zero bits. Each bit
+					doubles the work. It gets harder the more people try within the
+					hours below, and only attempts that did the work count, so asking
+					for puzzles can't make it harder for everyone.
+				</p>
+				<form method="post" action="?/pow" use:enhance={submit("pow")}>
+					<fieldset disabled={!data.canConfigure}>
+						<div class="fields">
+							<label>
+								<span class="eyebrow">Count attempts over (hours)</span>
+								<input name="windowHours" type="number" min="1" max="168" value={p.windowHours} />
+							</label>
+						</div>
+						{#each powActions as [action, label]}
+							{@const now = data.powStatus[action]}
+							<h2 class="sub">{label}</h2>
+							<label class="check">
+								<input type="checkbox" name="{action}Enabled" checked={p[action].enabled} />
+								Ask for a proof of work
+							</label>
+							<div class="fields">
+								<label>
+									<span class="eyebrow">Fewest bits</span>
+									<input name="{action}MinBits" type="number" min="8" max="30" value={p[action].minBits} />
+								</label>
+								<label>
+									<span class="eyebrow">Most bits</span>
+									<input name="{action}MaxBits" type="number" min="8" max="30" value={p[action].maxBits} />
+								</label>
+								<label>
+									<span class="eyebrow">Attempts for each extra bit</span>
+									<input name="{action}AttemptsPerBit" type="number" min="1" max="100000" value={p[action].attemptsPerBit} />
+								</label>
+							</div>
+							<p class="help pt-3">
+								{now.attempts}
+								{now.attempts === 1 ? "attempt" : "attempts"} in the last
+								{p.windowHours} hours{now.enabled
+									? `, so ${now.bits} bits now: ${work(now.bits)}.`
+									: ". It's off, so nothing is asked."}
+							</p>
+						{/each}
+					</fieldset>
+					<div class="flex flex-wrap items-center gap-3 mt-4">
+						{#if data.canConfigure}
+							<button class="btn btn-primary" disabled={busy === "pow"}>
+								<fa fa-floppy-disk></fa>
+								Save
+							</button>
+						{/if}
+						<button type="button" class="btn btn-tertiary" disabled={measuring} onclick={measure}>
+							{measuring ? "Measuring..." : "Measure this device"}
+						</button>
+						{#if form?.powError}
+							<span class="text-sm text-red-400">{form.powError}</span>
+						{:else if form?.powSaved}
+							<span class="text-sm text-emerald-400">Saved</span>
+						{/if}
+					</div>
+					{#if rate}
+						<p class="help pt-3">
+							This device: {(rate / 1e6).toFixed(1)} million hashes a second. Phones are often a few times slower.
+						</p>
+					{/if}
+				</form>
+			</div>
+		</section>
 	</Tab>
 
 	<Tab bind:tabData>
@@ -378,6 +478,13 @@
 </SidebarShell>
 
 <style>
+	fieldset {
+		min-width: 0;
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+
 	.fields {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));

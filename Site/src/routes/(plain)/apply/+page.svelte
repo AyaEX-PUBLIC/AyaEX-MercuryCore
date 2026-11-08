@@ -1,13 +1,25 @@
 <script lang="ts">
+	import { onMount } from "svelte"
 	import { enhance } from "$app/forms"
 	import { page } from "$app/state"
 	import Head from "$components/Head.svelte"
+	import { Pow } from "$lib/powClient.svelte"
 	import LoginShell from "../LoginShell.svelte"
 
 	const { data, form } = $props()
 
 	let busy = $state(false)
 	let copied = $state(false)
+
+	// the proof of work that keeps bots out, solved in the background while
+	// the form is filled in
+	const pow = new Pow("apply")
+	let checking = $state(false)
+	let powError = $state("")
+	onMount(() => {
+		if (data.open) pow.start()
+		return () => pow.stop()
+	})
 
 	let statusLink = $derived(
 		form?.code ? `${page.url.origin}/apply/status#${form.code}` : ""
@@ -69,11 +81,28 @@
 		<form
 			method="post"
 			class="pt-6"
-			use:enhance={() => {
+			use:enhance={async ({ formData, cancel }) => {
 				busy = true
-				return async ({ update }) => {
+				powError = ""
+				checking = pow.status !== "ready" && pow.status !== "off"
+				try {
+					const proof = await pow.proof()
+					if (proof) {
+						formData.set("powToken", proof.token)
+						formData.set("powNonce", proof.nonce)
+					}
+				} catch (e) {
+					powError = (e as Error).message
+					busy = checking = false
+					cancel()
+					return
+				}
+				checking = false
+				return async ({ result, update }) => {
 					await update({ reset: false })
 					busy = false
+					// each proof works once
+					if (result.type !== "success") pow.start()
 				}
 			}}>
 			<label class="block pb-5">
@@ -99,11 +128,15 @@
 					maxlength="200"
 					placeholder="e.g. your Discord username" />
 			</label>
-			{#if form?.error}
-				<p class="text-sm text-red-400 pb-3">{form.error}</p>
+			{#if powError || form?.error}
+				<p class="text-sm text-red-400 pb-3">{powError || form?.error}</p>
 			{/if}
 			<button class="btn btn-primary w-full" disabled={busy}>
-				{busy ? "Sending..." : "Send application"}
+				{#if checking}
+					Making sure you're not a bot... {Math.floor(pow.progress * 100)}%
+				{:else}
+					{busy ? "Sending..." : "Send application"}
+				{/if}
 			</button>
 		</form>
 	{/if}

@@ -311,6 +311,15 @@ DEFINE TABLE OVERWRITE application SCHEMAFULL TYPE NORMAL;
 	DEFINE INDEX OVERWRITE applicationToken ON application FIELDS tokenHash UNIQUE;
 	DEFINE INDEX OVERWRITE applicationStatus ON application FIELDS status;
 
+# Registrations and applications that passed the proof of work
+# (lib/server/pow.ts): how many there were lately sets its difficulty. Kept
+# for a week, the longest window Admin > Invites allows.
+DEFINE TABLE OVERWRITE powAttempt SCHEMAFULL TYPE NORMAL;
+	DEFINE FIELD OVERWRITE action ON powAttempt TYPE string
+		ASSERT $value IN ["register", "apply"];
+	DEFINE FIELD OVERWRITE time ON powAttempt TYPE datetime DEFAULT ALWAYS time::now();
+	DEFINE INDEX OVERWRITE powAttemptTime ON powAttempt FIELDS action, time;
+
 DEFINE TABLE OVERWRITE render SCHEMAFULL TYPE NORMAL;
 	DEFINE FIELD OVERWRITE id ON render TYPE string;
 	DEFINE FIELD OVERWRITE created ON render TYPE datetime DEFAULT ALWAYS time::now();

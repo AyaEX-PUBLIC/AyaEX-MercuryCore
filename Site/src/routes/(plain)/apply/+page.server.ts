@@ -2,6 +2,7 @@ import { fail, isHttpError } from "@sveltejs/kit"
 import { type } from "arktype"
 import { readFormData } from "$lib/server/body"
 import { applicationSchema, apply, inviteSettings } from "$lib/server/invites"
+import { checkPow } from "$lib/server/pow"
 import { rateLimit } from "$lib/server/requestRateLimit"
 
 // Applications are small text posts: 64KB is far more than the schema needs,
@@ -37,6 +38,8 @@ actions.default = async event => {
 	if (checked instanceof type.errors)
 		return fail(400, { ...input, error: checked.summary })
 	try {
+		// the browser solved it while the form was filled in (lib/server/pow.ts)
+		await checkPow("apply", form.get("powToken"), form.get("powNonce"))
 		return { code: await apply(checked) }
 	} catch (e) {
 		if (isHttpError(e))

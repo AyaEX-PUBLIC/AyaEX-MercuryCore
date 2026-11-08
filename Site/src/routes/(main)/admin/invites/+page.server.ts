@@ -11,22 +11,33 @@ import {
 	setRevoked,
 	settingsSchema,
 } from "$lib/server/invites"
+import {
+	powSettings,
+	powSettingsSchema,
+	powStatus,
+	savePowSettings,
+} from "$lib/server/pow"
 
-// The invite system (lib/server/invites.ts). Moderators review applications
-// and look after the tree; only administrators change the settings.
+// The invite system (lib/server/invites.ts), and the proof of work in front of
+// registration and applications (lib/server/pow.ts). Moderators review
+// applications and look after the tree; only administrators change the
+// settings.
 export async function load({ locals }) {
 	const { user } = await authorise(locals, 4)
-	const [settings, applications, tree, stats] = await Promise.all([
+	const [settings, applications, tree, stats, pow] = await Promise.all([
 		inviteSettings(),
 		listApplications(),
 		inviteTree(),
 		inviteStats(),
+		powSettings(),
 	])
 	return {
 		settings,
 		applications,
 		tree,
 		stats,
+		pow,
+		powStatus: await powStatus(pow),
 		canConfigure: user.permissionLevel === 5,
 	}
 }
@@ -70,6 +81,33 @@ actions.settings = async ({ locals, request }) => {
 
 	await saveSettings(settings, user.id)
 	return { saved: true }
+}
+
+actions.pow = async ({ locals, request }) => {
+	const { user } = await authorise(locals, 5)
+	const data = await request.formData()
+	const number = (name: string) => Number(data.get(name)?.toString() || 0)
+	const action = (name: string) => ({
+		enabled: data.has(`${name}Enabled`),
+		minBits: number(`${name}MinBits`),
+		maxBits: number(`${name}MaxBits`),
+		attemptsPerBit: number(`${name}AttemptsPerBit`),
+	})
+	const settings = powSettingsSchema({
+		windowHours: number("windowHours"),
+		register: action("register"),
+		apply: action("apply"),
+	})
+	if (settings instanceof type.errors)
+		return fail(400, { powError: settings.summary })
+	for (const name of ["register", "apply"] as const)
+		if (settings[name].maxBits < settings[name].minBits)
+			return fail(400, {
+				powError: "The most difficult can't be less than the least",
+			})
+
+	await savePowSettings(settings, user.id)
+	return { powSaved: true }
 }
 
 actions.review = async ({ locals, request }) => {

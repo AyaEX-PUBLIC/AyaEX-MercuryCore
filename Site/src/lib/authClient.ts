@@ -4,7 +4,8 @@ import { keyFromPhrase, type Purpose } from "$lib/phrase"
 
 /**
  * Sends an operation to /api/auth.
- * @returns The response's data. Throws an Error with the server's message if it failed.
+ * @returns The response's data. Throws an Error with the server's message
+ * (and the response's `status`) if it failed.
  */
 export async function authApi<T = { ok: boolean }>(
 	op: string,
@@ -17,7 +18,10 @@ export async function authApi<T = { ok: boolean }>(
 	})
 	const data = await res.json().catch(() => ({}))
 	if (!res.ok)
-		throw new Error(data.message || "Something went wrong, try again")
+		throw Object.assign(
+			new Error(data.message || "Something went wrong, try again"),
+			{ status: res.status }
+		)
 	return data
 }
 

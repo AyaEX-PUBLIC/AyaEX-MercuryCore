@@ -5,20 +5,20 @@
 //   challenge          { purpose }                    -> { nonce }
 //   login              answer
 //   checkRegistration  { username, email?, regkey? }  -> { initial } or { errors }
-//   register           { username, email?, regkey?, ...answer }
+//   register           { username, email?, regkey?, powToken, powNonce, ...answer }
 //   setPhrase          answer               (signed in, no phrase yet)
 //   checkPhrase        answer               (signed in: is this my phrase?)
 //   replacePhrase      { current, next }    (answers for the old and new phrase)
 //   checkReset         { code }                       -> { username }
 //   reset              { code, ...answer }
 //
-// An answer is { publicKey, nonce, signature }.
+// An answer is { publicKey, nonce, signature }. A registration also carries a
+// solved proof of work from /api/pow (lib/server/pow.ts).
 
 import { error, json } from "@sveltejs/kit"
 import type { Purpose } from "$lib/phrase"
-import { readText } from "$lib/server/body"
 import { cookieName, cookieOptions, createSession } from "$lib/server/auth"
-import { rateLimit } from "$lib/server/requestRateLimit"
+import { readText } from "$lib/server/body"
 import {
 	type Answer,
 	challenge,
@@ -26,7 +26,9 @@ import {
 	userByKey,
 	verifyAnswer,
 } from "$lib/server/phrase"
+import { checkPow } from "$lib/server/pow"
 import { checkDetails, createAccount, type Details } from "$lib/server/register"
+import { rateLimit } from "$lib/server/requestRateLimit"
 import { findResetCode, useResetCode } from "$lib/server/resetCode"
 import { db, Record } from "$lib/server/surreal"
 
@@ -135,6 +137,9 @@ export async function POST(event) {
 
 		case "register": {
 			if (user) error(400, "You're already signed in")
+			// before anything else: it's the cheapest check, and the one
+			// that keeps scripts from creating accounts by the thousand
+			await checkPow("register", data.powToken, data.powNonce)
 			const answer = answerOf(data)
 			if (!(await verifyAnswer(answer, "register", null))) failed()
 			const details = detailsOf(data)
