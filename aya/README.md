@@ -255,6 +255,15 @@ requests that browsers mark as coming from another site, and only let a
 game's owner (or a moderator) change it. Place changes they share with the
 site's forms are in `Site/src/lib/server/places.ts`.
 
+AI Agent (Home tab) lets a coding agent such as Claude Code or Codex build,
+edit and playtest the open place over MCP. Its panel downloads the bridge,
+`aya-studio-mcp.mjs` (Node 18+, which the agent runs), and shows the
+`claude mcp add` / `codex mcp add` commands. Studio only connects to the
+bridge on `127.0.0.1` after the user clicks Connect. The bridge accepts
+localhost and this project's own domains; a self-hosted site needs
+`--allow-origin https://its.domain` (the panel adds it to the commands). Nothing
+on the site is involved: see aya-dev's AGENTS.md (Coding Agents).
+
 ## Avatar types
 
 A place's avatar type (Settings > Avatar, or Studio's Game Settings) is R6
