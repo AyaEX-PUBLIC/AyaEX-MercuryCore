@@ -17,7 +17,7 @@
 		failed = false
 		try {
 			const res = await fetch(
-				`/place/${data.place.id}/${data.slug}/settings/file`,
+				`/place/${data.id}/${data.slug}/settings/file`,
 				{
 					method: "PUT",
 					// the route streams the raw file, so it never has to parse
