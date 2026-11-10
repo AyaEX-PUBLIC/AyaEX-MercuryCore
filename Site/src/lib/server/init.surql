@@ -205,6 +205,13 @@ DEFINE TABLE OVERWRITE ownsGroup SCHEMAFULL TYPE RELATION FROM user TO group ENF
 DEFINE TABLE OVERWRITE ownsPlace SCHEMAFULL TYPE RELATION FROM user TO place ENFORCED;
 	DEFINE FIELD OVERWRITE id ON ownsPlace TYPE string;
 
+# Team Create: the users a place's owner lets edit it with them, live, in
+# Studio ($lib/server/teamCreate.ts)
+DEFINE TABLE OVERWRITE editsPlace SCHEMAFULL TYPE RELATION FROM user TO place ENFORCED;
+	DEFINE FIELD OVERWRITE id ON editsPlace TYPE string;
+	DEFINE FIELD OVERWRITE created ON editsPlace TYPE datetime DEFAULT ALWAYS time::now();
+	DEFINE INDEX OVERWRITE editsPlaceUnique ON editsPlace FIELDS in, out UNIQUE;
+
 DEFINE TABLE OVERWRITE place SCHEMAFULL TYPE NORMAL;
 	DEFINE FIELD OVERWRITE id ON place TYPE int;
 	DEFINE FIELD OVERWRITE created ON place TYPE datetime DEFAULT ALWAYS time::now();
@@ -226,6 +233,11 @@ DEFINE TABLE OVERWRITE place SCHEMAFULL TYPE NORMAL;
 	DEFINE FIELD OVERWRITE serverPing ON place TYPE int DEFAULT 0;
 	DEFINE FIELD OVERWRITE serverPort ON place TYPE int;
 	DEFINE FIELD OVERWRITE serverTicket ON place TYPE string DEFAULT rand::id();
+	# Team Create is on: the place is edited on its edit server, the only
+	# thing that then writes its file
+	DEFINE FIELD OVERWRITE teamCreate ON place TYPE bool DEFAULT ALWAYS false;
+	# counts the editors' "save now" requests; the edit server saves when it changes
+	DEFINE FIELD OVERWRITE teamCreateSave ON place TYPE int DEFAULT ALWAYS 0;
 	DEFINE FIELD OVERWRITE updated ON place TYPE datetime DEFAULT ALWAYS time::now();
 
 DEFINE TABLE OVERWRITE playing SCHEMAFULL TYPE RELATION FROM user TO place ENFORCED;

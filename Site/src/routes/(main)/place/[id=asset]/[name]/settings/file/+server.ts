@@ -13,6 +13,7 @@ import {
 	writePlaceFileFromTemp,
 } from "$lib/server/places"
 import { rateLimit } from "$lib/server/requestRateLimit"
+import { refuseWhileTeamCreate } from "$lib/server/teamCreate"
 
 export async function PUT(event) {
 	const { locals, params, request, url } = event
@@ -24,6 +25,7 @@ export async function PUT(event) {
 	const id = +params.id
 	if (!Number.isSafeInteger(id) || id <= 0) error(400, "Invalid place")
 	const user = await requireManagePlace(locals, id)
+	await refuseWhileTeamCreate(id)
 
 	rateLimit(
 		event,

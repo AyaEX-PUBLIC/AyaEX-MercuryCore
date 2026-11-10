@@ -1,5 +1,6 @@
 import { json } from "@sveltejs/kit"
 import config from "$lib/server/config"
+import { engineUserId } from "$lib/server/engineUser"
 import {
 	freePlaces,
 	nextPlacePrice,
@@ -17,6 +18,9 @@ export async function GET({ locals, request }) {
 		{
 			siteName: config.Name,
 			username: user.username,
+			// who the user is to the engine: Studio joins Team Create
+			// sessions as them
+			userId: engineUserId(user.username),
 			avatarRig: user.avatarRig || "R6",
 			places: {
 				count,

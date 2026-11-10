@@ -49,6 +49,11 @@ declare global {
 		export default value
 	}
 
+	declare module "*.lua?raw" {
+		const value: string
+		export default value
+	}
+
 	namespace App {
 		interface Locals {
 			session: string | null

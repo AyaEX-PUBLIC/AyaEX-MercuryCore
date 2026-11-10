@@ -264,6 +264,50 @@ localhost and this project's own domains; a self-hosted site needs
 `--allow-origin https://its.domain` (the panel adds it to the commands). Nothing
 on the site is involved: see aya-dev's AGENTS.md (Coding Agents).
 
+## Team Create
+
+A game's owner can let other users build it with them, live, from Studio:
+View > Team Create (the dock only exists on a Mercury site).
+
+- **Turning it on** publishes the place, then reopens it as a session. The
+  owner adds editors by username in the dock (20 at most); an editor finds the
+  game under "Shared with you" in File > Open from Mercury, which joins the
+  session. Moderators, who can change any game, can join any session.
+- **The edit server:** while Team Create is on, the place lives on an edit
+  server, a native Aya.Server the Orbiter starts when the first editor joins
+  (`PUT /edit/{id}`, job kind `edit`: its own process and container, on a port
+  the Orbiter picks, beside the place's game if that runs). If it dies, the
+  next join starts a new one from the last save. Studio reaches it
+  at `/editserver/{id}` (Caddy, then the Orbiter's `/play/edit/{id}`). At most
+  8 run at once (`maxEditServers` in `Site/src/lib/server/teamCreate.ts`).
+- **Its script** is `Site/src/lib/server/edit.lua` (built into the Site, served
+  to the Orbiter by `/game/{id}/editserve`). It never runs the place's scripts.
+  Every 5 seconds it asks `/game/{id}/editstate` whether Team Create is still
+  on and who may edit, and disconnects everyone else. It saves the place to
+  `/game/{id}/editsave` when it changed (every 2 minutes), when the last editor
+  leaves, when an editor uses Publish, and before it closes: when Team Create
+  is turned off, or after 5 minutes with nobody connected.
+- **Who gets in:** only users the Site gives a join ticket
+  (`/studio/api/places/{id}/teamcreate/join`), signed with a key of the edit
+  server's own, so a ticket to play the game doesn't open it for editing. The
+  engine checks it before anything else is read. Editors are full editors: they
+  see the game's server scripts and can change or delete anything.
+- **Saving:** while Team Create is on, the edit server is the only thing that
+  writes the place's file; uploads from the settings page and Studio's Publish
+  answer 409. New game servers load the latest save. The file as it was before
+  each session is kept in `data/placebackups/{id}` (one copy, replaced when the
+  next session starts).
+- **Routes:** Studio's are under `Site/src/routes/(rbxclient)/studio/api/places/{id}/teamcreate`
+  (state and on/off, `editors`, `join`, `save`); the edit server's are
+  `/game/{id}/editserve` (Orbiter key), `editstate` and `editsave` (server key
+  and the place's edit token). The schema is `place.teamCreate`,
+  `place.teamCreateSave` and the `editsPlace` relation.
+
+Deploy order: Aya.Server and the RCC services (Orbiter, Proxy) before the Site,
+and recreate the caddy container (`Caddyfile.aya` has the `/editserver` route
+and the `editsave` upload). Studio needs a runtime that has Team Create; on an
+older one the dock simply isn't there.
+
 ## Avatar types
 
 A place's avatar type (Settings > Avatar, or Studio's Game Settings) is R6

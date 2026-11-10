@@ -76,6 +76,15 @@
 		reverse_proxy 127.0.0.1:64992
 	}
 
+	# Team Create: Studio's WebSocket to the edit server of the place it edits,
+	# also through the Orbiter and only while that server is running. Who may
+	# connect is the edit server's check of the Site's join ticket.
+	@editserver path_regexp editserver ^/editserver/([0-9]+)$
+	handle @editserver {
+		rewrite * /play/edit/{re.editserver.1}
+		reverse_proxy 127.0.0.1:64992
+	}
+
 	# StreamingFrame signaling: a WebSocket relay in the Site process, on its
 	# own port (STREAMING_PORT in compose.yml, Site lib/server/streaming.ts)
 	handle /streaming/ws {
@@ -94,7 +103,7 @@
 	# Site/src/lib/server/requestLimits.ts.
 	@uploads {
 		method POST PUT PATCH
-		path_regexp upload ^/(?:place/[0-9]+/[^/]+/settings(?:/|$)|studio/api/places/[0-9]+/file$|develop/create$|admin/(?:create|news)$)
+		path_regexp upload ^/(?:place/[0-9]+/[^/]+/settings(?:/|$)|studio/api/places/[0-9]+/file$|game/[0-9]+/editsave$|develop/create$|admin/(?:create|news)$)
 	}
 	handle @uploads {
 		request_body {

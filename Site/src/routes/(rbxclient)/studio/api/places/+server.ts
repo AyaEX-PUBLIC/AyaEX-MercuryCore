@@ -16,10 +16,19 @@ export async function GET({ locals, request }) {
 		WHERE !deleted ORDER BY updated DESC`,
 		{ user: Record("user", user.id) }
 	)
+	// other users' games this one edits with them (Team Create, while it's on)
+	const [shared] = await db.query<{ id: number }[][]>(
+		`SELECT record::id(id) AS id, updated FROM $user->editsPlace->place
+		WHERE !deleted AND teamCreate = true ORDER BY updated DESC`,
+		{ user: Record("user", user.id) }
+	)
 	return json(
 		{
 			places: await Promise.all(
 				owned.map(place => studioPlaceInfo(place.id))
+			),
+			shared: await Promise.all(
+				shared.map(place => studioPlaceInfo(place.id))
 			),
 		},
 		noStore

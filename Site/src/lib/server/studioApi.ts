@@ -4,6 +4,7 @@
 import { error } from "@sveltejs/kit"
 import { canManagePlace } from "$lib/server/places"
 import { db, Record } from "$lib/server/surreal"
+import { editsWithTeamCreate } from "$lib/server/teamCreate"
 import { encode } from "$lib/urlName"
 
 /** The signed-in user, for a request from a page on this site. */
@@ -29,6 +30,26 @@ export async function studioPlace(user: User, id: string) {
 	return place
 }
 
+/**
+ * The place id, if this user may open the place in Studio: those who may
+ * change it, and its Team Create editors while Team Create is on (they join
+ * its edit server, they don't get its file).
+ */
+export async function studioPlaceToOpen(user: User, id: string) {
+	const place = +id
+	const [[exists]] = await db.query<boolean[][]>(
+		"SELECT VALUE !deleted FROM $place",
+		{ place: Record("place", place) }
+	)
+	if (!exists) error(404, "This game doesn't exist")
+	if (
+		!(await canManagePlace(user, place)) &&
+		!(await editsWithTeamCreate(user, place))
+	)
+		error(403, "You can't edit this game")
+	return place
+}
+
 export type StudioPlace = {
 	id: number
 	name: string
@@ -37,6 +58,10 @@ export type StudioPlace = {
 	privateServer: boolean
 	rigType: string
 	updated: string
+	/** Team Create is on: Studio joins the place's edit server to open it */
+	teamCreate: boolean
+	/** the owner's username */
+	owner?: string
 	hasFile: boolean
 	url: string
 }
@@ -51,7 +76,9 @@ export async function studioPlaceInfo(id: number) {
 			maxPlayers,
 			privateServer,
 			rigType ?? "R6" AS rigType,
-			updated
+			updated,
+			teamCreate ?? false AS teamCreate,
+			(SELECT VALUE username FROM $parent<-ownsPlace<-user)[0] AS owner
 		FROM $place`,
 		{ place: Record("place", id) }
 	)

@@ -16,12 +16,15 @@ import {
 const placeSettings = /^\/place\/\d+\/[^/]+\/settings(?:\/|$)/
 const placeSettingsFile = /^\/place\/\d+\/[^/]+\/settings\/file$/
 const studioPlaceFile = /^\/studio\/api\/places\/\d+\/file$/
+// a Team Create edit server saving its place (gzip, from Aya.Server)
+const editServerSave = /^\/game\/\d+\/editsave$/
 
 /** Routes Caddy sends to the upload instance. */
 export function isUploadPath(pathname: string) {
 	return (
 		placeSettings.test(pathname) ||
 		studioPlaceFile.test(pathname) ||
+		editServerSave.test(pathname) ||
 		pathname === "/develop/create" ||
 		pathname === "/admin/create" ||
 		pathname === "/admin/news"
@@ -30,12 +33,20 @@ export function isUploadPath(pathname: string) {
 
 /** Routes that stream to disk themselves, rather than buffering a form. */
 export function streamsItself(pathname: string) {
-	return placeSettingsFile.test(pathname) || studioPlaceFile.test(pathname)
+	return (
+		placeSettingsFile.test(pathname) ||
+		studioPlaceFile.test(pathname) ||
+		editServerSave.test(pathname)
+	)
 }
 
 /** Largest body a route may receive, counted in bytes while it streams. */
 export function bodyLimitFor(pathname: string) {
-	if (placeSettingsFile.test(pathname) || studioPlaceFile.test(pathname))
+	if (
+		placeSettingsFile.test(pathname) ||
+		studioPlaceFile.test(pathname) ||
+		editServerSave.test(pathname)
+	)
 		return placeUploadLimit
 	if (pathname === "/develop/create" || pathname === "/admin/create")
 		return assetUploadLimit

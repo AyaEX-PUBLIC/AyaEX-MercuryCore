@@ -3,7 +3,12 @@ import { type } from "arktype"
 import { placeRigTypes } from "$lib/rigTypes"
 import filter from "$lib/server/filter"
 import { setPlacePrivacy } from "$lib/server/places"
-import { studioPlace, studioPlaceInfo, studioUser } from "$lib/server/studioApi"
+import {
+	studioPlace,
+	studioPlaceInfo,
+	studioPlaceToOpen,
+	studioUser,
+} from "$lib/server/studioApi"
 import { db, Record } from "$lib/server/surreal"
 import updatePlaceViewQuery from "$lib/server/updatePlaceView.surql"
 import { maxPlayersTest } from "$lib/typeTests"
@@ -13,7 +18,7 @@ const noStore = { headers: { "Cache-Control": "no-store" } }
 export async function GET({ locals, params, request }) {
 	const user = studioUser(locals, request)
 	return json(
-		await studioPlaceInfo(await studioPlace(user, params.id)),
+		await studioPlaceInfo(await studioPlaceToOpen(user, params.id)),
 		noStore
 	)
 }
