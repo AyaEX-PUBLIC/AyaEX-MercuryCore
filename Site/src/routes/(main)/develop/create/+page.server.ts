@@ -2,6 +2,7 @@ import fs from "node:fs"
 import { redirect } from "@sveltejs/kit"
 import { type } from "arktype"
 import { approvalQueueTypes, typeToNumber } from "$lib/assetTypes"
+import { audioFormat } from "$lib/server/audioAsset"
 import { authorise } from "$lib/server/auth"
 import { sendAssetDiscordWebhook } from "$lib/server/discordModerationWebhook"
 import { createAsset, getAssetPrice } from "$lib/server/economy"
@@ -22,6 +23,7 @@ import { graphicAsset } from "$lib/server/xmlAsset"
 import { encode } from "$lib/urlName"
 import assetTypes from "./assetTypes"
 import createAssetQuery from "./createAsset.surql"
+import createAudioAssetQuery from "./createAudioAsset.surql"
 
 const schema = type({
 	// Object.keys(assets) doesn't work
@@ -93,6 +95,8 @@ actions.default = async ({ fetch: f, locals, request }) => {
 	if (!fs.existsSync("../data/thumbnails")) fs.mkdirSync("../data/thumbnails")
 
 	let saveImages: ((id: number) => Promise<number> | Promise<void>)[] = []
+	// audio is stored as the uploaded file, with no image asset or thumbnail
+	let audio: Uint8Array | undefined
 
 	try {
 		switch (type) {
@@ -130,6 +134,16 @@ actions.default = async ({ fetch: f, locals, request }) => {
 					thumbnail(await asset.arrayBuffer()),
 				])
 				break
+
+			case "Audio":
+				audio = new Uint8Array(await asset.arrayBuffer())
+				if (!audioFormat(audio))
+					return formError(
+						form,
+						["asset"],
+						["Audio must be an MP3, Ogg Vorbis or WAV file"]
+					)
+				break
 			default:
 		}
 	} catch (e) {
@@ -147,18 +161,22 @@ actions.default = async ({ fetch: f, locals, request }) => {
 	}
 
 	const visibility = user.permissionLevel < 3 ? "Pending" : "Visible"
-	await db.query(createAssetQuery, {
+	const fields = {
 		name,
 		assetType: typeToNumber[type],
 		price,
 		description,
 		user: Record("user", user.id),
-		imageAssetId,
 		id,
 		visibility,
-	})
-
-	await graphicAsset(type, imageAssetId, id)
+	}
+	if (audio) {
+		await Bun.write(`../data/assets/${id}`, audio)
+		await db.query(createAudioAssetQuery, fields)
+	} else {
+		await db.query(createAssetQuery, { ...fields, imageAssetId })
+		await graphicAsset(type, imageAssetId, id)
+	}
 
 	if (
 		visibility === "Pending" &&
@@ -175,7 +193,8 @@ actions.default = async ({ fetch: f, locals, request }) => {
 		})
 
 	try {
-		await Promise.all([saveImages[0](imageAssetId), saveImages[1](id)])
+		if (!audio)
+			await Promise.all([saveImages[0](imageAssetId), saveImages[1](id)])
 	} catch (e) {
 		console.log("Rendering images failed!")
 		console.error(e)

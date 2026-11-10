@@ -196,7 +196,7 @@ export function sendAssetDiscordWebhook({
 		color: 0x8b5cf6,
 		title: "New asset to approve",
 		url: review,
-		description: `**${discordText(creator)}** uploaded a ${type}.\n[Asset approval](${review}) · [Catalog page](${origin}/catalog/${id}/${slug})`,
+		description: `**${discordText(creator)}** uploaded ${/^[AEIOU]/.test(type) ? "an" : "a"} ${type}.\n[Asset approval](${review}) · [Catalog page](${origin}/catalog/${id}/${slug})`,
 		fields: [
 			{ name: "Name", value: discordText(name), inline: true },
 			{ name: "Type", value: type, inline: true },

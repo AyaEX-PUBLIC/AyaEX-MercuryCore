@@ -16,7 +16,7 @@ type Asset = {
 	name: string
 	price: number
 	id: number
-	type: string
+	type: number
 	creator: BasicUser
 	imageAsset?: {
 		id: number
@@ -99,18 +99,20 @@ actions.rerender = async e => {
 actions.purge = async e => {
 	// Nuclear option
 	const { id, params, assetName } = await getData(e)
-	const [[{ iaid }]] = await db.query<{ iaid: number }[][]>(iaidQuery, {
+	const [[found]] = await db.query<{ iaid?: number }[][]>(iaidQuery, {
 		asset: Record("asset", id),
 	})
+	// audio has no image asset or thumbnail
+	const iaid = found?.iaid
 
 	await Promise.all([
 		db.query(purgeQuery, {
 			...params,
 			note: `Purge asset ${assetName} (id ${id})`,
-			imageAsset: Record("asset", iaid),
+			imageAsset: iaid ? Record("asset", iaid) : undefined,
 		}),
-		fs.rm(`../data/assets/${id}`),
-		fs.rm(`../data/assets/${iaid}`),
-		fs.rm(`../data/thumbnails/${id}`),
+		fs.rm(`../data/assets/${id}`, { force: true }),
+		iaid && fs.rm(`../data/assets/${iaid}`, { force: true }),
+		fs.rm(`../data/thumbnails/${id}`, { force: true }),
 	])
 }

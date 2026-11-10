@@ -62,7 +62,7 @@
 				type="file"
 				name="asset"
 				label="Asset"
-				help="Max image size: 20MB. Supports most popular image formats." />
+				help="Up to 20MB. Images can be most popular image formats; audio can be MP3, Ogg Vorbis or WAV." />
 		{/if}
 	</Form>
 </div>

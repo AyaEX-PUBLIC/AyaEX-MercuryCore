@@ -24,6 +24,14 @@
 				src="/catalog/{asset.id}/{asset.name}/icon"
 				alt={asset.name} />
 		</button>
+		{#if asset.type === 3}
+			<audio
+				class="w-full"
+				controls
+				preload="none"
+				src="/catalog/{asset.id}/{asset.name}/audio">
+			</audio>
+		{/if}
 		<span class="text-sm font-500">{asset.name}</span>
 		<span class="flex items-center gap-2 text-xs grey-text">
 			by

@@ -14,7 +14,8 @@
 		Faces: 18,
 		Heads: 17,
 		"Body Parts": 27,
-		Gear: 19
+		Gear: 19,
+		Audio: 3
 	} as const)
 
 	const { data } = $props()

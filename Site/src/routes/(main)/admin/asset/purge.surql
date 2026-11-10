@@ -1,3 +1,5 @@
 DELETE $asset;
-DELETE $imageAsset;
+IF $imageAsset != NONE {
+	DELETE $imageAsset;
+};
 fn::auditLog("Moderation", $note, $user);

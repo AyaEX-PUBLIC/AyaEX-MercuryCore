@@ -14,6 +14,7 @@ export const inventoryTabs: { [tab: string]: readonly number[] } =
 		Heads: [17],
 		"Body Parts": bodyPartTypes,
 		Gear: [19],
+		Audio: [3],
 	})
 
 /** The tab named in the URL, or the first one */

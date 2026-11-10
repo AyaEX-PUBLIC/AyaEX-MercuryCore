@@ -113,6 +113,15 @@
 				<p class="grey-text whitespace-pre-line break-words p-0">
 					{data.asset.description || "No description available."}
 				</p>
+
+				{#if data.asset.type === 3}
+					<audio
+						class="w-full"
+						controls
+						preload="metadata"
+						src="/catalog/{data.asset.id}/{data.slug}/audio">
+					</audio>
+				{/if}
 			</div>
 
 			<dl class="kv line-t mt-auto">
@@ -120,6 +129,12 @@
 					<dt>Sold</dt>
 					<dd>{data.asset.sold}</dd>
 				</div>
+				{#if data.asset.type === 3}
+					<div>
+						<dt>SoundId</dt>
+						<dd class="mono select-all">rbxassetid://{data.asset.id}</dd>
+					</div>
+				{/if}
 				{#if data.asset.forSale && !itsFree}
 					<div>
 						<dt>Price</dt>

@@ -26,6 +26,9 @@ export async function GET({ locals, params }) {
 	if (asset.visibility !== "Visible" && user.permissionLevel < 4)
 		redirect(302, "/error/mQuestion.svg")
 
+	// sounds have no picture
+	if (asset.type === 3) redirect(302, "/audio.svg")
+
 	const dirs = ["thumbnails"]
 	if (noRenderTypes.includes(asset.type)) dirs.push("assets") // load from assets dir as well
 

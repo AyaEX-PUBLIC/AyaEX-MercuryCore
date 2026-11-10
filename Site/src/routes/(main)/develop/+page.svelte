@@ -9,7 +9,8 @@
 		["T-Shirts", "👕", "T-Shirt", "Turn any picture into a T-shirt."],
 		["Pants", "👖", "Pants", "Upload a pants template for the legs."],
 		["Decals", "🖼️", "Decal", "Images to put on parts in your places."],
-		["Faces", "😏", "Face", "Draw a new face for your character."]
+		["Faces", "😏", "Face", "Draw a new face for your character."],
+		["Audio", "🔊", "Audio", "Sounds and music to play in your places."]
 	])
 </script>
 
@@ -53,7 +54,7 @@
 	</div>
 
 	<h2 class="text-base pb-3">Catalog items</h2>
-	<div class="tiles grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+	<div class="tiles grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
 		{#each assetTypes as [name, emoji, type, description], num}
 			<AdminLink
 				href="/develop/create?asset={type}"
