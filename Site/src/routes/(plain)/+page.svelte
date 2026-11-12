@@ -17,18 +17,12 @@
 <div class="page">
 	<Navbar {data} />
 
-	<!-- one screen: the title and buttons on the plain page -->
+	<!-- one screen: only the title on the plain page (Log in and Register are
+	     in the navbar) -->
 	<section class="hero ctnr">
 		<h1 class="headline">
 			{data.siteName}: Revival Edition<span class="tm">™</span>
 		</h1>
-		<div class="flex flex-wrap justify-center gap-3 pt-8">
-			<a href="/register" class="btn btn-lg btn-primary">
-				Create an account
-				<fa fa-arrow-right></fa>
-			</a>
-			<a href="/login" class="btn btn-lg btn-secondary">Log in</a>
-		</div>
 	</section>
 
 	<Footer {data} />
