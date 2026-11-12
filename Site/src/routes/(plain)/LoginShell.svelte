@@ -18,48 +18,44 @@
 		children?: Snippet
 	} = $props()
 
-	// the landing page's picture (static/landing)
-	const shot = (format: string) =>
-		[768, 1280, 1920].map(w => `/landing/doomspire-${w}.${format} ${w}w`).join(", ")
-	const sizes = "(min-width: 1024px) 50vw, 100vw"
+	const split = $derived(!!(tagline || descriptions.length))
 </script>
 
+{#snippet brand()}
+	<a href="/" class="brand">
+		<img src="/assets/icon" alt="" width="24" height="24" class="size-6" />
+		{name}
+	</a>
+{/snippet}
+
 <div class="page">
-	<div class="shell">
-		<section class="art">
-			<picture class="shot">
-				<source type="image/avif" srcset={shot("avif")} {sizes} />
-				<source type="image/webp" srcset={shot("webp")} {sizes} />
-				<img src="/landing/doomspire-1280.webp" alt="" width="1920" height="1035" />
-			</picture>
-			<div class="relative flex flex-col h-full p-5 lg:p-8">
-				<a href="/" class="brand">
-					<img src="/assets/icon" alt="" width="24" height="24" class="size-6" />
-					{name}
-				</a>
-				{#if tagline || descriptions.length}
-					<div class="mt-auto pt-16 <lg:hidden">
-						{#if tagline}
-							<span class="badge mb-3">
-								{tagline}
-								<span class="version">{page.data.version}</span>
-							</span>
-						{/if}
-						<dl class="grid gap-2 max-w-110">
-							{#each descriptions as [title, description]}
-								<div class="item">
-									<dt class="font-600">{title}</dt>
-									<dd class="grey-text text-sm m-0 pt-1">{description}</dd>
-								</div>
-							{/each}
-						</dl>
-					</div>
-				{/if}
-			</div>
-		</section>
+	<div class={["shell", { split }]}>
+		{#if split}
+			<!-- what the page is for, beside the form on wide screens -->
+			<section class="aside <lg:hidden">
+				{@render brand()}
+				<div class="mt-auto pt-16">
+					{#if tagline}
+						<span class="badge mb-3">
+							{tagline}
+							<span class="version">{page.data.version}</span>
+						</span>
+					{/if}
+					<dl class="grid gap-2 max-w-110">
+						{#each descriptions as [title, description]}
+							<div class="item">
+								<dt class="font-600">{title}</dt>
+								<dd class="grey-text text-sm m-0 pt-1">{description}</dd>
+							</div>
+						{/each}
+					</dl>
+				</div>
+			</section>
+		{/if}
 
 		<section class="form">
 			<div class="w-full max-w-100 mx-auto">
+				<div class={["pb-10", { "lg:hidden": split }]}>{@render brand()}</div>
 				{@render children?.()}
 			</div>
 		</section>
@@ -69,7 +65,7 @@
 </div>
 
 <style>
-	/* the two columns fill the screen above the footer */
+	/* fills the screen above the footer */
 	.page {
 		display: flex;
 		flex-direction: column;
@@ -81,33 +77,19 @@
 		display: grid;
 		flex: 1;
 		@media (min-width: 1024px) {
-			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 			min-height: calc(100dvh - 4rem);
+			&.split {
+				grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			}
 		}
 	}
 
-	/* the picture, inset in a rounded frame */
-	.art {
-		position: relative;
-		@media (max-width: 1023.9px) {
-			height: 11rem;
-		}
-	}
-	.shot {
-		position: absolute;
-		inset: 0.75rem;
-		overflow: hidden;
-		border: 1px solid var(--accent2);
-		border-radius: var(--rounding-lg);
+	.aside {
+		display: flex;
+		flex-direction: column;
+		padding: 2rem 3rem 3rem;
 		background: var(--darker);
-		@media (min-width: 1024px) {
-			inset: 1rem 0 1rem 1rem;
-		}
-		& img {
-			width: 100%;
-			height: 100%;
-			object-fit: cover;
-		}
+		border-right: 1px solid var(--accent2);
 	}
 
 	.brand {
@@ -115,12 +97,9 @@
 		align-items: center;
 		gap: 0.625rem;
 		align-self: flex-start;
-		padding: 0.375rem 0.75rem 0.375rem 0.5rem;
 		font-weight: 600;
 		letter-spacing: -0.01em;
 		color: var(--light-text);
-		background: var(--background);
-		border-radius: var(--rounding);
 	}
 
 	.item {
@@ -133,7 +112,7 @@
 	.form {
 		display: flex;
 		align-items: flex-start;
-		padding: 2rem 1.5rem 4rem;
+		padding: 2.5rem 1.5rem 4rem;
 		@media (min-width: 1024px) {
 			align-items: center;
 		}
