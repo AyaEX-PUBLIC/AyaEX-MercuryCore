@@ -1,6 +1,7 @@
 LET $visibility = IF $moderate { "Moderated" } ELSE { "Deleted" };
 LET $text = IF $moderate { "[removed]" } ELSE { "[deleted]" };
-IF $comment.visibility = "Visible" {
+# (old status posts are unlisted, so they can't be removed either)
+IF $comment.visibility = "Visible" AND $comment.type[0] != "status" {
 	# what a moderator removes goes in the audit log, as the comment's text
 	# is replaced below
 	LET $was = <string> fn::currentContent($comment.content);

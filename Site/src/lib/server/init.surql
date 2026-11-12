@@ -500,6 +500,11 @@ DEFINE FUNCTION OVERWRITE fn::getComments($comment: record<comment>, $depth: num
 	IF $kind[0] == "asset" AND !fn::assetVisible(type::record("asset", $kind[1]), $user) {
 		RETURN [];
 	};
+	# old status posts (the feed the shoutbox replaced) and their replies are
+	# unlisted: they're kept, but nothing shows them any more
+	IF $kind[0] == "status" {
+		RETURN [];
+	};
 
 	RETURN SELECT
 		record::id(id) AS id,

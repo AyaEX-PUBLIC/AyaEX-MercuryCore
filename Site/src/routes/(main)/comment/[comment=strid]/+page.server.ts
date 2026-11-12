@@ -16,10 +16,19 @@ const schema = type({
 	replyId: "string | undefined",
 })
 
-export const load = async ({ params }) => ({
-	commentId: params.comment,
-	form: await superValidate(arktype(schema)),
-})
+export async function load({ params }) {
+	// old status posts and their replies are unlisted
+	const [type] = await db.query<(string[] | undefined)[]>(
+		"SELECT VALUE type FROM ONLY $comment",
+		{ comment: Record("comment", params.comment) }
+	)
+	if (!type || type[0] === "status") error(404, "Comment not found")
+
+	return {
+		commentId: params.comment,
+		form: await superValidate(arktype(schema)),
+	}
+}
 
 export const actions: import("./$types").Actions = {}
 actions.comment = async ({ locals, params, request }) => {
@@ -44,7 +53,7 @@ actions.comment = async ({ locals, params, request }) => {
 				record::id(<-createdComment[0]<-user[0].id) AS creatorId,
 				<-createdComment[0]<-user[0].username AS creatorName,
 				type
-			FROM ONLY $comment WHERE visibility = "Visible"`,
+			FROM ONLY $comment WHERE visibility = "Visible" AND type[0] != "status"`,
 		{ comment }
 	)
 	if (!getComment) error(404, "Comment not found")
@@ -86,7 +95,7 @@ actions.pin = async ({ locals, params, url }) => {
 	const [[ok]] = await db.query<1[][]>(
 		`
 			UPDATE $comment SET pinned = $pinned
-				WHERE type != ["status"] RETURN VALUE 1`,
+				WHERE type[0] != "status" RETURN VALUE 1`,
 		{ comment: Record("comment", params.comment), pinned }
 	)
 	if (!ok) error(404, "Comment not found")
