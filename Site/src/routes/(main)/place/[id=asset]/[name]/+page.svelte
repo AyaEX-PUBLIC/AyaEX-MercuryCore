@@ -182,7 +182,6 @@
 						<span class={["dot", { on: online }]}></span>
 						{online ? "Online" : "Offline"}
 					</span>
-					<span class="badge">{place.clientVersion}</span>
 					<span class="ml-auto flex items-center">
 						{#if place.ownerUser?.username === user.username || user.permissionLevel >= 4}
 							<a

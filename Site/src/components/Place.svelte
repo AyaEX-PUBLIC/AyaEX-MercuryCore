@@ -43,9 +43,6 @@
 			src="/place/{place.id}/{slug}/icon"
 			alt=""
 			loading="lazy" />
-		{#if place.clientVersion}
-			<span class="badge version">{place.clientVersion}</span>
-		{/if}
 		{#if online}
 			<span class="badge badge-success live">
 				<span class="dot on"></span>
@@ -100,10 +97,6 @@
 			color: var(--light-text);
 			background: rgb(0 0 0 / 0.7);
 			border-color: rgb(255 255 255 / 0.15);
-		}
-		& .version {
-			left: 0.5rem;
-			bottom: 0.5rem;
 		}
 		& .live {
 			top: 0.5rem;
