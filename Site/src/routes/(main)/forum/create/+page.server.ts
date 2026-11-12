@@ -2,6 +2,7 @@ import { error, redirect } from "@sveltejs/kit"
 import { type } from "arktype"
 import { authorise } from "$lib/server/auth"
 import createCommentQuery from "$lib/server/createComment.surql"
+import { sendCommentDiscordWebhook } from "$lib/server/discordModerationWebhook"
 import exclude from "$lib/server/exclude"
 import filter from "$lib/server/filter"
 import formError from "$lib/server/formError"
@@ -53,18 +54,25 @@ actions.default = async ({ locals, request, url }) => {
 	const limit = ratelimit(form, "comment", user.id, 5)
 	if (limit) return limit
 
-	const [[getCategory]] = await db.query<{ id: string }[][]>(
+	const [[getCategory]] = await db.query<{ id: string; name: string }[][]>(
 		`
-			SELECT record::id(id) AS id FROM forumCategory
+			SELECT record::id(id) AS id, name FROM forumCategory
 			WHERE string::lowercase(name) = string::lowercase($category)`,
 		{ category }
 	)
 	if (!getCategory) error(404, "Category not found")
 
+	const content = filter(unfiltered)
 	const [, newCommentId] = await db.query<string[]>(createCommentQuery, {
-		content: filter(unfiltered),
+		content,
 		type: ["forum", getCategory.id],
 		user: Record("user", user.id),
+	})
+	void sendCommentDiscordWebhook({
+		id: newCommentId,
+		username: user.username,
+		content,
+		on: { kind: "forum", category: getCategory.name },
 	})
 
 	redirect(302, `/comment/${newCommentId}`)

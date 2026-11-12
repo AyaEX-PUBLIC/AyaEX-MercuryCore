@@ -5,6 +5,7 @@
 // come from, and changes go out live through ./live.ts.
 
 import { error } from "@sveltejs/kit"
+import { sendShoutDiscordWebhook } from "$lib/server/discordModerationWebhook"
 import oneAtATime from "$lib/server/oneAtATime"
 import { db, Record } from "$lib/server/surreal"
 import { reactable } from "$lib/shoutbox/emoji"
@@ -269,6 +270,16 @@ export async function send(
 	c.last = shout.created
 	c.lastBy = user.username
 	publish({ type: "new", channel: c.id, shout })
+	// tell staff, without waiting for Discord
+	void sendShoutDiscordWebhook({
+		username: user.username,
+		body: shout.body,
+		channel: { id: c.id, name: c.name },
+		replyTo:
+			shout.replyTo && !shout.replyTo.deleted
+				? { author: shout.replyTo.author, body: shout.replyTo.body }
+				: undefined,
+	})
 	return shout
 }
 
@@ -353,7 +364,10 @@ export async function react(
 		if (add === mine) return toReactions(current) // e.g. a double click
 		const emojis = new Set(current.map(r => r.emoji))
 		if (add && !emojis.has(emoji) && emojis.size >= maxReactions)
-			error(400, `A message can have at most ${maxReactions} different reactions`)
+			error(
+				400,
+				`A message can have at most ${maxReactions} different reactions`
+			)
 
 		const [, rows] = await db.query<[unknown, ReactionRow[]]>(reactQuery, {
 			shout,

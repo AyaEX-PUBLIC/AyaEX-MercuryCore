@@ -4,7 +4,7 @@ import { authorise } from "$lib/server/auth"
 import exclude from "$lib/server/exclude"
 import formError from "$lib/server/formError"
 import ratelimit from "$lib/server/ratelimit"
-import { db } from "$lib/server/surreal"
+import { db, Record } from "$lib/server/surreal"
 import { arktype, superValidate } from "$lib/server/validate"
 import createQuery from "./create.surql"
 
@@ -35,6 +35,11 @@ actions.default = async ({ locals, request }) => {
 	if (limit) return limit
 
 	await db.query(createQuery, { description, name })
+	await db.run("fn::auditLog", [
+		"Administration",
+		`Create forum category "${name}"`,
+		Record("user", user.id),
+	])
 
 	redirect(302, `/forum/${name}`)
 }

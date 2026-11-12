@@ -25,8 +25,10 @@ the deployment, and `DiscordBot/README.md` for the Discord bot.
 
 These stay out of git (they're ignored; keep it that way):
 
-- `Site/.env`: `RCC_KEY`, `GAMESERVER_KEY`, `ASSET_KEY` and
-  `DISCORD_MODERATION_WEBHOOK`. Secrets belong in `.env` files, never in
+- `Site/.env`: `RCC_KEY`, `GAMESERVER_KEY`, `ASSET_KEY`,
+  `DISCORD_MODERATION_WEBHOOK` (the staff channel) and, optionally,
+  `DISCORD_ACTIVITY_WEBHOOK` (new comments and shoutbox messages; they go to
+  the staff channel without it). Secrets belong in `.env` files, never in
   `mercury.core.ts`.
 - `DiscordBot/.env`: the bot token.
 - `data/`: the database, places, assets, `PrivateKey.pem` and test accounts.

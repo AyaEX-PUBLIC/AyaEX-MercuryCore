@@ -3,6 +3,7 @@ import { type } from "arktype"
 import { authorise } from "$lib/server/auth"
 import commentType from "$lib/server/commentType"
 import createCommentQuery from "$lib/server/createComment.surql"
+import { sendCommentDiscordWebhook } from "$lib/server/discordModerationWebhook"
 import filter from "$lib/server/filter"
 import formError from "$lib/server/formError"
 import ratelimit from "$lib/server/ratelimit"
@@ -36,11 +37,12 @@ actions.comment = async ({ locals, params, request }) => {
 	const id = params.comment
 	const comment = Record("comment", id)
 	const [getComment] = await db.query<
-		{ creatorId: string; type: string[] }[]
+		{ creatorId: string; creatorName: string; type: string[] }[]
 	>(
 		`
 			SELECT
 				record::id(<-createdComment[0]<-user[0].id) AS creatorId,
+				<-createdComment[0]<-user[0].username AS creatorName,
 				type
 			FROM ONLY $comment WHERE visibility = "Visible"`,
 		{ comment }
@@ -55,6 +57,12 @@ actions.comment = async ({ locals, params, request }) => {
 		content,
 		type: commentType(type, id),
 		user: Record("user", user.id),
+	})
+	void sendCommentDiscordWebhook({
+		id: newCommentId,
+		username: user.username,
+		content,
+		on: { kind: "reply", parent: id, parentAuthor: getComment.creatorName },
 	})
 
 	if (user.id !== creatorId)
@@ -74,16 +82,19 @@ actions.pin = async ({ locals, params, url }) => {
 	const limit = ratelimit(null, "pin", user.id, 1)
 	if (limit) return limit
 
+	const pinned = url.searchParams.get("set") === "true"
 	const [[ok]] = await db.query<1[][]>(
 		`
 			UPDATE $comment SET pinned = $pinned
 				WHERE type != ["status"] RETURN VALUE 1`,
-		{
-			comment: Record("comment", params.comment),
-			pinned: url.searchParams.get("set") === "true",
-		}
+		{ comment: Record("comment", params.comment), pinned }
 	)
 	if (!ok) error(404, "Comment not found")
+	await db.run("fn::auditLog", [
+		"Moderation",
+		`${pinned ? "Pin" : "Unpin"} comment ${params.comment}`,
+		Record("user", user.id),
+	])
 }
 actions.delete = async ({ locals, params, url }) => {
 	const moderate = url.searchParams.get("action") === "moderate"

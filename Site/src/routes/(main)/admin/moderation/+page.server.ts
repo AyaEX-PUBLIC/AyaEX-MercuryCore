@@ -114,6 +114,11 @@ actions.default = async ({ locals, request }) => {
 				["You cannot unban a user that has not been moderated yet"]
 			)
 
+		void sendModerationDiscordWebhook({
+			username,
+			action: "Unban",
+			moderatorUsername: user.username,
+		})
 		return message(form, `${username} has been unbanned`)
 	}
 
@@ -154,11 +159,12 @@ actions.default = async ({ locals, request }) => {
 			["User has already been moderated"]
 		)
 
-	await sendModerationDiscordWebhook({
+	void sendModerationDiscordWebhook({
 		username,
 		action,
 		reason,
 		moderatorUsername: user.username,
+		until: banDate,
 	})
 
 	return message(form, `${username} has been ${actioned}`)

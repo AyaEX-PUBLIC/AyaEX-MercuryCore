@@ -3,6 +3,7 @@ import { type } from "arktype"
 import type { Comment } from "$lib/comment"
 import { authorise } from "$lib/server/auth"
 import createCommentQuery from "$lib/server/createComment.surql"
+import { sendCommentDiscordWebhook } from "$lib/server/discordModerationWebhook"
 import {
 	economyConnFailed,
 	getBalance,
@@ -13,6 +14,7 @@ import filter from "$lib/server/filter"
 import formError from "$lib/server/formError"
 import ratelimit from "$lib/server/ratelimit"
 import requestRender from "$lib/server/requestRender"
+import { BADGE, GAME_PASS, storeItem } from "$lib/server/store"
 import { db, find, Record } from "$lib/server/surreal"
 import { arktype, superValidate } from "$lib/server/validate"
 import { couldMatch, encode } from "$lib/urlName"
@@ -20,7 +22,6 @@ import type { RequestEvent } from "./$types"
 import assetQuery from "./asset.surql"
 import buyQuery from "./buy.surql"
 import findAssetQuery from "./findAsset.surql"
-import { BADGE, GAME_PASS, storeItem } from "$lib/server/store"
 
 const schema = type({
 	content: "1 <= string <= 1000",
@@ -145,11 +146,12 @@ actions.comment = async ({ locals, params, request }) => {
 
 	const id = +params.id
 	const [getAsset] = await db.query<
-		{ creatorId: string; visible: boolean }[]
+		{ creatorId: string; name: string; visible: boolean }[]
 	>(
 		`
 			SELECT
 				record::id(<-created[0]<-user[0].id) AS creatorId,
+				name,
 				fn::assetVisible($this.id, $user) AS visible
 			FROM ONLY $asset`,
 		{ asset: Record("asset", id), user: Record("user", user.id) }
@@ -163,6 +165,12 @@ actions.comment = async ({ locals, params, request }) => {
 		content,
 		type: ["asset", id],
 		user: Record("user", user.id),
+	})
+	void sendCommentDiscordWebhook({
+		id: newCommentId,
+		username: user.username,
+		content,
+		on: { kind: "asset", id, name: getAsset.name },
 	})
 
 	if (user.id !== creatorId)

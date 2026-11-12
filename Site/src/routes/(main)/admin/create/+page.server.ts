@@ -61,6 +61,11 @@ actions.default = async ({ locals, request }) => {
 	})
 
 	await Bun.write(`../data/assets/${id}`, buf)
+	await db.run("fn::auditLog", [
+		"Administration",
+		`Create asset ${id} "${name}"`,
+		Record("user", user.id),
+	])
 
 	// we'll just assume it's a model 4 now
 	// await requestRender(f, "Model", id)

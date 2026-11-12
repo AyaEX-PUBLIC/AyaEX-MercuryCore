@@ -1,24 +1,41 @@
 import { env } from "$env/dynamic/private"
-import discordText from "$lib/discordText"
 import config from "./config"
-
-// The webhook URL is a secret: set it as DISCORD_MODERATION_WEBHOOK in
-// Site/.env. Logging.DiscordModerationWebhook in mercury.core.ts is a fallback.
+import {
+	type ApplicationEvent,
+	type AssetEvent,
+	applicationEmbed,
+	assetEmbed,
+	type CommentEvent,
+	commentEmbed,
+	type Embed,
+	type ModerationEvent,
+	moderationEmbed,
+	registrationEmbed,
+	type ShoutEvent,
+	type Site,
+	shoutEmbed,
+} from "./discordEmbeds"
 import { siteOrigin } from "./origin"
 
-const defaultWebhook = () =>
-	env.DISCORD_MODERATION_WEBHOOK || config.Logging.DiscordModerationWebhook
+// The staff Discord webhook. Its URL is a secret: set it as
+// DISCORD_MODERATION_WEBHOOK in Site/.env (Logging.DiscordModerationWebhook in
+// mercury.core.ts is a fallback). New comments and shoutbox messages go to
+// DISCORD_ACTIVITY_WEBHOOK when it's set, so a busy shoutbox can have a
+// channel of its own; otherwise they go to the staff webhook too.
+// The messages themselves are made in ./discordEmbeds.ts.
 
-type Embed = {
-	color: number
-	title: string
-	url?: string
-	description: string
-	fields: { name: string; value: string; inline?: boolean }[]
-}
+const staffWebhook = () =>
+	env.DISCORD_MODERATION_WEBHOOK || config.Logging.DiscordModerationWebhook
+const activityWebhook = () => env.DISCORD_ACTIVITY_WEBHOOK || staffWebhook()
+
+const site = (): Site => ({
+	origin: siteOrigin(),
+	name: config.Name,
+	currencySymbol: config.CurrencySymbol,
+})
 
 /** Posts one embed to the webhook. Never throws: the webhook is only a log. */
-async function postEmbed(
+async function post(
 	webhookUrl: string | undefined,
 	what: string,
 	embed: Embed
@@ -51,30 +68,31 @@ async function postEmbed(
 export type ModerationDiscordWebhookPayload = {
 	username: string
 	action: string
-	reason: string
+	reason?: string
 	moderatorUsername?: string
+	until?: Date
 	webhookUrl?: string
 }
 
-export function sendModerationDiscordWebhook({
+export const sendModerationDiscordWebhook = ({
 	username,
 	action,
 	reason,
 	moderatorUsername = "System",
-	webhookUrl = defaultWebhook(),
-}: ModerationDiscordWebhookPayload) {
-	return postEmbed(webhookUrl, "moderation", {
-		color: 0xf59e0b,
-		title: "Moderation action",
-		description: `**${username}** was moderated by **${moderatorUsername}**.`,
-		fields: [
-			{ name: "User Moderated", value: username, inline: true },
-			{ name: "Action", value: action, inline: true },
-			{ name: "Reason", value: reason, inline: false },
-			{ name: "Moderator", value: moderatorUsername, inline: true },
-		],
-	})
-}
+	until,
+	webhookUrl = staffWebhook(),
+}: ModerationDiscordWebhookPayload) =>
+	post(
+		webhookUrl,
+		"moderation",
+		moderationEmbed(site(), {
+			username,
+			action: action as ModerationEvent["action"],
+			reason,
+			moderator: moderatorUsername,
+			until,
+		})
+	)
 
 export type RegistrationDiscordWebhookPayload = {
 	username: string
@@ -85,134 +103,52 @@ export type RegistrationDiscordWebhookPayload = {
 	webhookUrl?: string
 }
 
-/**
- * Logs a new account to the same Discord webhook as moderation actions.
- */
-export function sendRegistrationDiscordWebhook({
+/** A new account, and how it got in */
+export const sendRegistrationDiscordWebhook = ({
 	username,
 	regKey,
 	discordId,
 	discordName,
 	initialAccount = false,
-	webhookUrl = defaultWebhook(),
-}: RegistrationDiscordWebhookPayload) {
-	return postEmbed(webhookUrl, "registration", {
-		color: 0x10b981,
-		title: "New registration",
-		description: `**${username}** created an account.`,
-		fields: [
-			{
-				name: "Account",
-				value: `[${username}](${siteOrigin()}/user/${encodeURIComponent(username)})`,
-				inline: true,
-			},
-			{
-				name: "Discord",
-				value: discordId
-					? `<@${discordId}> (${discordName ?? "?"})`
-					: "Not linked",
-				inline: true,
-			},
-			{
-				name: "Registration key",
-				value: initialAccount
-					? "None (first account, administrator)"
-					: regKey
-						? `\`${config.Registration.Keys.Prefix}${regKey}\``
-						: "None (keys disabled)",
-				inline: false,
-			},
-		],
-	})
-}
+	webhookUrl = staffWebhook(),
+}: RegistrationDiscordWebhookPayload) =>
+	post(
+		webhookUrl,
+		"registration",
+		registrationEmbed(site(), {
+			username,
+			key: initialAccount
+				? "First account (administrator)"
+				: regKey
+					? `Invite \`${config.Registration.Keys.Prefix}${regKey}\``
+					: "Open registration",
+			discord: discordId
+				? { id: discordId, name: discordName }
+				: undefined,
+		})
+	)
 
-export type ApplicationDiscordWebhookPayload = {
-	username: string
-	about: string
-	contact: string
-	pending: number // applications waiting, this one included
-	webhookUrl?: string
-}
+/** A new application to join (lib/server/invites.ts), with a link to review it */
+export const sendApplicationDiscordWebhook = ({
+	webhookUrl = staffWebhook(),
+	...event
+}: ApplicationEvent & { webhookUrl?: string }) =>
+	post(webhookUrl, "application", applicationEmbed(site(), event))
 
 /**
- * Tells staff about a new application to join (lib/server/invites.ts), with
- * a link to review it. The applicant's text is shown as written.
+ * An uploaded asset waiting in Admin > Asset approval. Its images aren't
+ * attached: they're private until it's approved.
  */
-export function sendApplicationDiscordWebhook({
-	username,
-	about,
-	contact,
-	pending,
-	webhookUrl = defaultWebhook(),
-}: ApplicationDiscordWebhookPayload) {
-	const review = `${siteOrigin()}/admin/invites?tab=Applications`
-	return postEmbed(webhookUrl, "application", {
-		color: 0x3b82f6,
-		title: "New application",
-		url: review,
-		description: `**${discordText(username)}** applied to join. ${
-			pending === 1 ? "It's the only one" : `${pending} applications are`
-		} waiting.\n[Review applications](${review})`,
-		fields: [
-			{ name: "Username", value: discordText(username), inline: true },
-			{
-				name: "Contact",
-				value: contact ? discordText(contact) : "Not given",
-				inline: true,
-			},
-			{ name: "About", value: discordText(about), inline: false },
-		],
-	})
-}
+export const sendAssetDiscordWebhook = ({
+	webhookUrl = staffWebhook(),
+	...event
+}: AssetEvent & { slug?: string; webhookUrl?: string }) =>
+	post(webhookUrl, "asset", assetEmbed(site(), event))
 
-export type AssetDiscordWebhookPayload = {
-	id: number
-	name: string
-	slug: string
-	type: string
-	price: number
-	description?: string
-	creator: string
-	webhookUrl?: string
-}
+/** A new comment, forum post or reply. Not awaited by callers: posting doesn't wait for Discord. */
+export const sendCommentDiscordWebhook = (event: CommentEvent) =>
+	post(activityWebhook(), "comment", commentEmbed(site(), event))
 
-/**
- * Tells staff about an uploaded asset waiting in Admin > Asset approval.
- * The asset's images aren't attached: they're private until it's approved.
- */
-export function sendAssetDiscordWebhook({
-	id,
-	name,
-	slug,
-	type,
-	price,
-	description,
-	creator,
-	webhookUrl = defaultWebhook(),
-}: AssetDiscordWebhookPayload) {
-	const origin = siteOrigin()
-	const review = `${origin}/admin/asset`
-	return postEmbed(webhookUrl, "asset", {
-		color: 0x8b5cf6,
-		title: "New asset to approve",
-		url: review,
-		description: `**${discordText(creator)}** uploaded ${/^[AEIOU]/.test(type) ? "an" : "a"} ${type}.\n[Asset approval](${review}) · [Catalog page](${origin}/catalog/${id}/${slug})`,
-		fields: [
-			{ name: "Name", value: discordText(name), inline: true },
-			{ name: "Type", value: type, inline: true },
-			{
-				name: "Price",
-				value: price ? `${config.CurrencySymbol}${price}` : "Free",
-				inline: true,
-			},
-			{
-				name: "Creator",
-				value: `[${discordText(creator)}](${origin}/user/${encodeURIComponent(creator)})`,
-				inline: true,
-			},
-			...(description?.trim()
-				? [{ name: "Description", value: discordText(description) }]
-				: []),
-		],
-	})
-}
+/** A new shoutbox message or reply. Not awaited by callers either. */
+export const sendShoutDiscordWebhook = (event: ShoutEvent) =>
+	post(activityWebhook(), "shoutbox", shoutEmbed(site(), event))
