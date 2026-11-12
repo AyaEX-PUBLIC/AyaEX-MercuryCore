@@ -44,7 +44,7 @@
 		<Breadcrumbs path={[["Catalog", "/catalog"]]} final={data.asset.name} />
 	</div>
 
-	<div class="panel md:grid! grid-cols-[minmax(0,2fr)_minmax(0,3fr)] mb-8">
+	<div class="panel overflow-clip md:grid! grid-cols-[minmax(0,2fr)_minmax(0,3fr)] mb-8">
 		<div class="preview md:line-r <md:line-b">
 			<img
 				class={["transition-opacity duration-300", { "opacity-50": regenerating }]}
@@ -138,7 +138,7 @@
 				{#if data.asset.forSale && !itsFree}
 					<div>
 						<dt>Price</dt>
-						<dd class="mono text-emerald-400">
+						<dd class="tnum text-emerald-400">
 							{data.currencySymbol}{data.asset.price}
 						</dd>
 					</div>
@@ -203,7 +203,7 @@
 			{#if itsFree}
 				<strong class="light-text">free</strong>?
 			{:else}
-				<strong class="light-text mono">
+				<strong class="light-text tnum">
 					{data.currencySymbol}{totalPrice}</strong
 				>?
 			{/if}
@@ -227,7 +227,7 @@
 		<h3 class="text-xl pb-2">Insufficient funds</h3>
 		<p class="grey-text">
 			You don't have enough {data.currencySymbol} to buy this item. You'll
-			need <strong class="light-text mono"
+			need <strong class="light-text tnum"
 				>{+(totalPrice - balance).toFixed(2)}</strong
 			>
 			more.
@@ -248,18 +248,7 @@
 		place-items: center;
 		aspect-ratio: 1;
 		padding: 10%;
-		background-color: var(--darker);
-		background-image:
-			linear-gradient(45deg, var(--background) 25%, transparent 25%),
-			linear-gradient(-45deg, var(--background) 25%, transparent 25%),
-			linear-gradient(45deg, transparent 75%, var(--background) 75%),
-			linear-gradient(-45deg, transparent 75%, var(--background) 75%);
-		background-size: 24px 24px;
-		background-position:
-			0 0,
-			0 12px,
-			12px -12px,
-			-12px 0;
+		background: var(--darker);
 		& img {
 			width: 100%;
 			height: 100%;

@@ -54,7 +54,7 @@
 		& dd {
 			margin: 0;
 			padding-top: 0.5rem;
-			font-family: var(--font-mono);
+			font-variant-numeric: tabular-nums;
 			font-size: 1.75rem;
 			font-weight: 500;
 		}

@@ -56,8 +56,13 @@
 		closed: "Closed: nobody can register"
 	}
 	const kinds: { [_: string]: string } = {
-		purchase: "bought",
-		application: "application"
+		purchase: "Bought",
+		application: "Application"
+	}
+	const registrationLabels: { [_: string]: string } = {
+		invite: "Invite only",
+		open: "Open",
+		closed: "Closed"
 	}
 
 	/** Everyone under an account, however far down */
@@ -152,7 +157,7 @@
 			<p>
 				Registration is
 				<span class={["badge", { "badge-success": s.registration === "open", "badge-danger": s.registration === "closed", "badge-primary": s.registration === "invite" }]}>
-					{s.registration === "invite" ? "invite only" : s.registration}
+					{registrationLabels[s.registration] ?? s.registration}
 				</span>
 				&middot; {data.stats.joined} joined with an invite &middot;
 				{data.stats.boughtWeek} bought this week ({data.stats.bought} in all)
@@ -419,7 +424,7 @@
 									</td>
 									<td>
 										<span class={["badge", app.status === "approved" ? "badge-success" : "badge-danger"]}>
-											{app.status}{app.joined ? ", joined" : ""}
+											{app.status === "approved" ? "Approved" : "Rejected"}{app.joined ? ", joined" : ""}
 										</span>
 									</td>
 									<td>
@@ -525,6 +530,7 @@
 		font-size: 0.875rem;
 		color: var(--grey-text);
 		border: 1px solid var(--accent3);
+		border-radius: var(--rounding-lg);
 		&.bad {
 			color: var(--danger);
 			border-color: var(--danger-line);

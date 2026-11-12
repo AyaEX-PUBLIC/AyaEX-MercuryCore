@@ -101,6 +101,6 @@
 
 <style>
 	.notice {
-		border-top: 2px solid var(--danger);
+		border-color: var(--danger-line);
 	}
 </style>

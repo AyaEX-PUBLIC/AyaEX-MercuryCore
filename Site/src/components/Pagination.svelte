@@ -57,6 +57,7 @@
 	.pagination {
 		display: flex;
 		justify-content: center;
+		gap: 0.25rem;
 		padding-top: 2rem;
 		& > * {
 			display: grid;
@@ -64,13 +65,11 @@
 			min-width: 2.25rem;
 			height: 2.25rem;
 			padding: 0 0.5rem;
-			font-family: var(--font-mono);
-			font-size: 0.8125rem;
+			font-variant-numeric: tabular-nums;
+			font-size: 0.875rem;
 			color: var(--grey-text);
 			border: 1px solid var(--accent2);
-			& + * {
-				margin-left: -1px;
-			}
+			border-radius: var(--rounding);
 		}
 		& a:hover {
 			color: var(--light-text);

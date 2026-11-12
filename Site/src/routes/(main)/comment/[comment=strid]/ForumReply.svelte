@@ -31,7 +31,7 @@
 <div class={["reply", { pinned: comment.pinned }]}>
 	<div class="flex items-center gap-3 pb-3">
 		<User user={comment.author} full size="2rem" />
-		<time class="eyebrow normal-case tracking-normal ml-auto">
+		<time class="eyebrow ml-auto">
 			{comment.created.toLocaleString()}
 		</time>
 	</div>
@@ -66,8 +66,9 @@
 		padding: 1.25rem;
 		background: var(--background);
 		border: 1px solid var(--accent2);
+		border-radius: var(--rounding-lg);
 		&.pinned {
-			border-left: 2px solid var(--success);
+			border-color: var(--success-line);
 		}
 	}
 </style>

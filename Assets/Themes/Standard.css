@@ -1,14 +1,17 @@
 :root {
 	/* Accent hue, for custom CSS and styles that derive colours from it */
 	--hue: 22;
-	--rounding: 0;
+	/* Corner radius of buttons and fields; small parts and boxes scale from it */
+	--rounding: 0.375rem;
+	--rounding-sm: calc(var(--rounding) * 2 / 3);
+	--rounding-lg: calc(var(--rounding) * 4 / 3);
 
 	/* Neutrals, darkest to lightest */
 	--darker: #141416;
 	--background: #18181a;
 	--accent: #1d1d20;
 	--accent1: #222225;
-	--accent2: #2a2a2e;
+	--accent2: #27272a;
 	--accent3: #404045;
 	--light-text: #fafafa;
 	--grey-text: #a2a2a9;

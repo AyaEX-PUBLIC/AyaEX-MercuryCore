@@ -44,7 +44,7 @@
 						<User user={data.owner} full thin bg="accent" size="1.5rem" />
 					</span>
 					<a href="/groups/{data.id}/members" class="grey-text">
-						<b class="light-text mono">{data.memberCount}</b>
+						<b class="light-text tnum">{data.memberCount}</b>
 						member{data.memberCount === 1 ? "" : "s"}
 					</a>
 				</div>
@@ -130,7 +130,7 @@
 									<tr>
 										<td><User user={invite} full thin bg="accent" size="1.6rem" /></td>
 										<td>{invite.inviter}</td>
-										<td class="mono grey-text text-xs">{new Date(invite.created).toLocaleString()}</td>
+										<td class="tnum grey-text text-xs">{new Date(invite.created).toLocaleString()}</td>
 										<td class="text-right">
 											<form use:enhance method="post" action="?/revoke">
 												<input type="hidden" name="username" value={invite.username} />
@@ -184,6 +184,7 @@
 		flex-shrink: 0;
 		background: var(--darker);
 		border: 1px solid var(--accent2);
+		border-radius: var(--rounding-lg);
 	}
 
 	td {

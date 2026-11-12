@@ -166,8 +166,10 @@
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 1px;
+		overflow: hidden;
 		background: var(--accent2);
 		border: 1px solid var(--accent2);
+		border-radius: var(--rounding-lg);
 		&.hidden .word {
 			filter: blur(6px);
 			user-select: none;
@@ -186,8 +188,8 @@
 		background: var(--darker);
 		& .n {
 			width: 1.25rem;
-			font-family: var(--font-mono);
-			font-size: 0.6875rem;
+			font-size: 0.75rem;
+			font-variant-numeric: tabular-nums;
 			color: var(--dim-text);
 			text-align: right;
 		}

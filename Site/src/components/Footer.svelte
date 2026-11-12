@@ -78,7 +78,6 @@
 		padding: 1.25rem 0 1.5rem;
 		font-size: 0.8125rem;
 		color: var(--dim-text);
-		border-top: 1px solid var(--accent2);
 	}
 
 	.disclaimer {
@@ -88,7 +87,7 @@
 
 	.version {
 		margin-left: 0.25rem;
-		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
 		font-size: 0.75rem;
 	}
 
@@ -142,7 +141,6 @@
 		}
 		40% {
 			transform: scale(1.2);
-			filter: drop-shadow(0 0 3px var(--pixel-3));
 		}
 		100% {
 			transform: scale(1);
@@ -156,7 +154,7 @@
 	.clicked {
 		& fa,
 		& span {
-			color: var(--pixel-3) !important;
+			color: var(--primary-text) !important;
 		}
 	}
 

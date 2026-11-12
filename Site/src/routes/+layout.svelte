@@ -120,7 +120,7 @@
 							<b class="block text-sm truncate">
 								{notificationNotes[notification.type]}
 							</b>
-							<small class="eyebrow block normal-case tracking-normal">
+							<small class="eyebrow block">
 								{notification.created.toLocaleString()}
 							</small>
 						</span>
@@ -170,7 +170,7 @@
 	.toast {
 		background: var(--background);
 		border: 1px solid var(--accent2);
-		border-left: 2px solid var(--primary);
+		border-radius: var(--rounding-lg);
 		box-shadow: 0 1rem 2rem -0.75rem rgb(0 0 0 / 0.7);
 		&.more {
 			display: flex;
@@ -179,7 +179,6 @@
 			padding: 0.5rem 0.75rem;
 			font-size: 0.8125rem;
 			color: var(--grey-text);
-			border-left-color: var(--accent3);
 			&:hover {
 				color: var(--light-text);
 			}

@@ -26,7 +26,7 @@
 	<table class="w-full">
 		<thead>
 			<tr>
-				<th scope="col">Id</th>
+				<th scope="col">ID</th>
 				<th scope="col">Category</th>
 				<th scope="col">Reporter</th>
 				<th scope="col">Reportee</th>

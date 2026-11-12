@@ -81,7 +81,7 @@
 						<User user={user} full thin size="2rem" bg="accent" />
 					</td>
 					<td style="color: {colour}">{rank}</td>
-					<td class="text-right mono text-emerald-400">
+					<td class="text-right tnum text-emerald-400">
 						{data.currencySymbol}{money(user.balance)}
 					</td>
 					<td class="text-right pl-4">
@@ -104,7 +104,7 @@
 		& dd {
 			margin: 0;
 			padding-top: 0.5rem;
-			font-family: var(--font-mono);
+			font-variant-numeric: tabular-nums;
 			font-size: 1.5rem;
 			font-weight: 500;
 		}

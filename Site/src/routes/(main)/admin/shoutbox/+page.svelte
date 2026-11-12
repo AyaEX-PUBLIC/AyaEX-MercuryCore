@@ -113,7 +113,7 @@
 			{#each data.channels as c (c.id)}
 				<section class="panel">
 					<div class="panel-head">
-						<span class="normal-case tracking-normal light-text text-sm font-600">
+						<span class="light-text text-sm font-600">
 							#{c.name}
 						</span>
 						<span>{c.messages} messages</span>
@@ -187,6 +187,11 @@
 			background: var(--accent);
 			border: 1px solid var(--accent2);
 			border-right: 0;
+			border-radius: var(--rounding) 0 0 var(--rounding);
+		}
+		& input {
+			border-top-left-radius: 0;
+			border-bottom-left-radius: 0;
 		}
 	}
 
@@ -205,6 +210,7 @@
 		padding: 0.625rem 1rem;
 		font-size: 0.875rem;
 		border: 1px solid var(--success-line);
+		border-radius: var(--rounding-lg);
 		color: var(--success);
 		&.bad {
 			border-color: var(--danger-line);

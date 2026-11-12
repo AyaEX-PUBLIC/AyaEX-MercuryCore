@@ -30,7 +30,7 @@
 	<div class={["flex flex-col min-w-0 flex-1 p-4", { "opacity-33": hidden }]}>
 		<div class="flex justify-between items-center gap-3">
 			<User user={post.author} full thin size="1.5rem" />
-			<time class="eyebrow normal-case tracking-normal">
+			<time class="eyebrow">
 				{post.created.toLocaleString()}
 			</time>
 		</div>
@@ -47,12 +47,13 @@
 		overflow: hidden;
 		background: var(--background);
 		border: 1px solid var(--accent2);
+		border-radius: var(--rounding-lg);
 		transition: border-color 0.15s;
 		&:hover {
 			border-color: var(--accent3);
 		}
 		&.pinned {
-			border-left: 2px solid var(--success);
+			border-color: var(--success-line);
 		}
 		& :global(.votes) {
 			background: var(--darker);

@@ -113,6 +113,7 @@
 		aspect-ratio: 1;
 		background: var(--bg);
 		border: 1px solid var(--accent2);
+		border-radius: var(--rounding);
 		transition:
 			background-color 0.15s,
 			border-color 0.15s,
@@ -125,6 +126,7 @@
 			width: 100%;
 			height: 100%;
 			object-fit: cover;
+			border-radius: calc(var(--rounding) - 1px);
 		}
 	}
 
@@ -144,6 +146,7 @@
 		width: clamp(0.375rem, 18%, 0.875rem);
 		aspect-ratio: 1;
 		border: 2px solid var(--background);
+		border-radius: 999px;
 		box-sizing: content-box;
 		&.Playing {
 			background: var(--success);

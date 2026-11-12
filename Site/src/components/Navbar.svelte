@@ -209,7 +209,7 @@
 				</a>
 			{/each}
 		</div>
-		<div class="eyebrow pt-5 pb-2">You</div>
+		<div class="eyebrow pt-5 pb-2">Your pages</div>
 		<div class="grid grid-cols-2 sm:grid-cols-3 tiles">
 			{#each mine as link}
 				<a
@@ -248,9 +248,8 @@
 		position: sticky;
 		top: 0;
 		z-index: 40;
-		background: color-mix(in srgb, var(--background) 82%, transparent);
+		background: var(--background);
 		border-bottom: 1px solid var(--accent2);
-		backdrop-filter: blur(12px);
 	}
 
 	.bar {
@@ -316,15 +315,15 @@
 		gap: 0.25rem;
 		height: 2rem;
 		padding: 0 0.625rem;
-		font-family: var(--font-mono);
-		font-size: 0.8125rem;
+		font-size: 0.875rem;
 		font-weight: 500;
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
 		color: var(--light-text);
-		border: 1px solid var(--accent2);
+		background: var(--accent);
+		border-radius: var(--rounding);
 		&:hover {
-			border-color: var(--accent3);
+			background: var(--accent1);
 			color: var(--light-text) !important;
 		}
 		& .symbol {
@@ -342,6 +341,7 @@
 		color: var(--grey-text);
 		background: none;
 		border: 0;
+		border-radius: var(--rounding);
 		cursor: pointer;
 		&:hover {
 			color: var(--light-text) !important;
@@ -365,14 +365,15 @@
 		top: 0.2rem;
 		right: 0.1rem;
 		min-width: 1rem;
-		padding: 0 0.2rem;
-		font-family: var(--font-mono);
-		font-size: 0.625rem;
+		padding: 0 0.25rem;
+		font-size: 0.6875rem;
 		font-weight: 600;
+		font-variant-numeric: tabular-nums;
 		line-height: 1rem;
 		text-align: center;
 		color: #fff;
 		background: var(--primary);
+		border-radius: 999px;
 	}
 
 	.account {
@@ -386,10 +387,11 @@
 		font-weight: 500;
 		color: var(--light-text);
 		background: none;
-		border: 1px solid transparent;
+		border: 0;
+		border-radius: var(--rounding);
 		cursor: pointer;
 		&:hover {
-			border-color: var(--accent2);
+			background: var(--accent);
 		}
 	}
 
@@ -437,6 +439,7 @@
 		}
 		& .links a {
 			font-size: 0.8125rem;
+			border-radius: 999px;
 			&[aria-current="page"] {
 				background: var(--accent);
 			}
@@ -456,6 +459,10 @@
 		margin: 0;
 		padding: 1.25rem;
 		border-width: 0 0 1px;
+		border-radius: 0;
+		& .tiles {
+			gap: 0.5rem;
+		}
 		& .tiles a {
 			display: flex;
 			align-items: center;

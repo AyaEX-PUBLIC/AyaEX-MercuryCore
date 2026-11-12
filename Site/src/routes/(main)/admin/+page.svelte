@@ -79,7 +79,7 @@
 		<div class="panel memory">
 			<div class="flex justify-between gap-6 text-sm">
 				<span class="eyebrow">Server memory</span>
-				<span class="mono">{gbUsed.toFixed(2)} / {gbTotal.toFixed(2)} GB</span>
+				<span class="tnum">{gbUsed.toFixed(2)} / {gbTotal.toFixed(2)} GB</span>
 			</div>
 			<div class="bar">
 				<div
@@ -119,7 +119,9 @@
 
 	.bar {
 		height: 4px;
+		overflow: hidden;
 		background: var(--accent2);
+		border-radius: 999px;
 		& div {
 			height: 100%;
 			background: var(--success);

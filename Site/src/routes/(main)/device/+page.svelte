@@ -61,6 +61,7 @@
 		font-size: 0.8125rem;
 		color: var(--warning);
 		border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent);
+		border-radius: var(--rounding-lg);
 		background: color-mix(in srgb, var(--warning) 6%, transparent);
 	}
 

@@ -53,7 +53,7 @@
 	<div
 		class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)_19rem] items-start">
 		<!-- You -->
-		<aside class="panel <lg:flex-row!">
+		<aside class="panel overflow-clip <lg:flex-row!">
 			<a
 				href="/user/{user.username}"
 				class="avatar <lg:w-28 <lg:shrink-0"
@@ -101,7 +101,7 @@
 		<!-- Friends and games -->
 		<aside class="flex flex-col gap-6 lg:col-start-2 xl:col-start-auto">
 			{#if data.news.length > 0}
-				<section class="panel">
+				<section class="panel overflow-clip">
 					<div class="panel-head">
 						<span>News</span>
 						<a href="/news">See all</a>
@@ -151,7 +151,7 @@
 			</section>
 
 			{#if games.length > 0}
-				<section class="panel">
+				<section class="panel overflow-clip">
 					<div class="panel-head">
 						<span>Games</span>
 						<a href="/games">Browse all</a>
@@ -171,7 +171,7 @@
 									<span class="block text-sm font-500 truncate">
 										{place.name}
 									</span>
-									<span class="eyebrow normal-case tracking-normal">
+									<span class="eyebrow">
 										<fa fa-user></fa>
 										{place.playerCount} playing
 									</span>
@@ -213,7 +213,9 @@
 			align-items: center;
 			gap: 0.75rem;
 			padding: 0.625rem 1rem;
-			font-size: 0.875rem;
+			font-size: 0.9375rem;
+			/* the panel clips its corners: keep the focus ring inside */
+			outline-offset: -2px;
 			transition: background-color 0.15s;
 			&:hover {
 				background: var(--accent);
@@ -243,6 +245,7 @@
 		flex-direction: column;
 		gap: 0.25rem;
 		padding: 0.75rem 1rem;
+		outline-offset: -2px;
 		transition: background-color 0.15s;
 		&:hover {
 			background: var(--accent);
@@ -257,6 +260,7 @@
 		align-items: center;
 		gap: 0.75rem;
 		padding: 0.625rem 1rem;
+		outline-offset: -2px;
 		transition: background-color 0.15s;
 		&:hover {
 			background: var(--accent);
@@ -270,6 +274,7 @@
 			object-fit: cover;
 			background: var(--darker);
 			border: 1px solid var(--accent2);
+			border-radius: var(--rounding);
 		}
 		& fa {
 			font-size: 0.625rem;

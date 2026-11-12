@@ -461,7 +461,7 @@
 							{#if badge.description}
 								<p class="grey-text text-sm p-0">{badge.description}</p>
 							{/if}
-							<small class="eyebrow normal-case tracking-normal">
+							<small class="eyebrow">
 								Awarded {badge.count} time{badge.count === 1 ? "" : "s"}
 							</small>
 						</div>
@@ -557,11 +557,12 @@
 		align-items: center;
 		gap: 0.375rem;
 		padding: 0.25rem 0.375rem;
-		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
 		font-size: 0.8125rem;
 		color: var(--grey-text);
 		background: none;
 		border: 1px solid transparent;
+		border-radius: var(--rounding);
 		cursor: pointer;
 		transition:
 			color 0.15s,
@@ -582,7 +583,9 @@
 		display: flex;
 		flex: 1;
 		height: 3px;
+		overflow: hidden;
 		background: var(--accent2);
+		border-radius: 999px;
 		& div {
 			transition: width 0.3s;
 		}

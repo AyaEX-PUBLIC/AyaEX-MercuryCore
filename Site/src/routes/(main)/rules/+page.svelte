@@ -36,8 +36,8 @@
 				border-top: 1px solid var(--accent2);
 			}
 			&::before {
-				content: counter(rule, decimal-leading-zero);
-				font-family: var(--font-mono);
+				content: counter(rule);
+				font-variant-numeric: tabular-nums;
 				font-size: 0.75rem;
 				color: var(--dim-text);
 			}

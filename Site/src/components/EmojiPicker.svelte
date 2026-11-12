@@ -80,16 +80,23 @@
 		display: flex;
 		flex-direction: column;
 		width: min(20rem, calc(100vw - 2rem));
+		overflow: hidden;
 		background: var(--background);
 		border: 1px solid var(--accent3);
+		border-radius: var(--rounding-lg);
 		& input {
-			font-size: 0.8125rem;
+			font-size: 0.875rem;
 			padding: 0.5rem 0.75rem;
 			border: 0;
 			border-bottom: 1px solid var(--accent2);
+			border-radius: 0;
 			background: var(--darker);
 			color: var(--light-text);
 			outline: none;
+			/* 16px on touch screens, so phones don't zoom in */
+			@media (pointer: coarse) {
+				font-size: 1rem;
+			}
 		}
 	}
 
@@ -132,6 +139,7 @@
 			line-height: 1;
 			background: none;
 			border: 0;
+			border-radius: var(--rounding-sm);
 			cursor: pointer;
 			&:hover,
 			&:focus-visible {

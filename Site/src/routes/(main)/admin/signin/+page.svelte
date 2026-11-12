@@ -105,7 +105,9 @@
 	.bar {
 		height: 4px;
 		margin: 0 1rem 1rem;
+		overflow: hidden;
 		background: var(--accent2);
+		border-radius: 999px;
 		& div {
 			height: 100%;
 			background: var(--success);

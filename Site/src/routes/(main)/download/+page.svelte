@@ -158,8 +158,8 @@
 				border-top: 1px solid var(--accent2);
 			}
 			&::before {
-				content: counter(step, decimal-leading-zero);
-				font-family: var(--font-mono);
+				content: counter(step);
+				font-variant-numeric: tabular-nums;
 				font-size: 0.75rem;
 				line-height: 1.6rem;
 				color: var(--dim-text);

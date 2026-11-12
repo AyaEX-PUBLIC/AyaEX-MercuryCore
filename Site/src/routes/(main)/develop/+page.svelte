@@ -19,7 +19,6 @@
 <div class="ctnr">
 	<div class="page-head">
 		<div>
-			<div class="eyebrow">Create</div>
 			<h1>Create</h1>
 			<p>Build places for everyone to play, and make items to sell in the catalog.</p>
 		</div>

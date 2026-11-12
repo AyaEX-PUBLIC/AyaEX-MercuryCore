@@ -39,19 +39,19 @@
 </td>
 
 <td>
-	<small class="mono grey-text whitespace-nowrap">
+	<small class="tnum grey-text whitespace-nowrap">
 		{new Date(transaction.Time).toLocaleString()}
 	</small>
 </td>
 <td>
-	<span class="mono text-emerald-400 whitespace-nowrap">
+	<span class="tnum text-emerald-400 whitespace-nowrap">
 		{currencySymbol}{c1}{c2 ? "." : ""}{c2}
 	</span>
 </td>
 <td>
 	{#if transaction.Type === "Transaction"}
 		{@const [, f1, f2] = beautifyCurrency(transaction.Fee)}
-		<span class="mono text-amber-400 whitespace-nowrap">
+		<span class="tnum text-amber-400 whitespace-nowrap">
 			{currencySymbol}{f1}{f2 ? "." : ""}{f2}
 		</span>
 	{/if}

@@ -237,7 +237,7 @@
 				title="Formatting"
 				aria-label="Formatting help"
 				popovertarget="shout-formatting">
-				<span class="mono text-xs font-600">Aa</span>
+				<span class="text-xs font-600">Aa</span>
 			</button>
 			<button
 				type="button"
@@ -292,23 +292,24 @@
 		align-items: flex-end;
 		background: var(--darker);
 		border: 1px solid var(--accent2);
+		border-radius: var(--rounding);
 		transition:
 			border-color 0.15s,
 			box-shadow 0.15s;
 		&:focus-within {
 			border-color: var(--primary);
-			box-shadow: 0 0 0 3px
-				color-mix(in srgb, var(--primary) 25%, transparent);
+			box-shadow: 0 0 0 1px var(--primary);
 		}
 		& textarea {
 			flex: 1;
 			min-width: 0;
 			min-height: var(--line);
 			max-height: 10rem;
-			padding: calc((var(--line) - 1.3125rem) / 2) 0.75rem;
+			padding: calc((var(--line) - 1.5rem) / 2) 0.75rem;
 			font: inherit;
-			font-size: 0.875rem;
-			line-height: 1.3125rem;
+			/* 16px: phones don't zoom into it */
+			font-size: 1rem;
+			line-height: 1.5rem;
 			color: var(--light-text);
 			background: transparent;
 			border: 0;
@@ -360,6 +361,11 @@
 		background: var(--accent);
 		border: 1px solid var(--accent2);
 		border-bottom: 0;
+		border-radius: var(--rounding) var(--rounding) 0 0;
+		& + .row {
+			border-top-left-radius: 0;
+			border-top-right-radius: 0;
+		}
 		& button {
 			height: 100%;
 			padding: 0 0.75rem;
@@ -397,6 +403,7 @@
 		height: calc(var(--line) + 2px);
 		margin: -1px -1px -1px 0.25rem;
 		padding: 0 0.875rem;
+		border-radius: 0 var(--rounding) var(--rounding) 0;
 	}
 
 	.foot {
@@ -441,9 +448,11 @@
 		min-width: 14rem;
 		margin: 0;
 		padding: 0.25rem 0;
+		overflow: hidden;
 		list-style: none;
 		background: var(--background);
 		border: 1px solid var(--accent3);
+		border-radius: var(--rounding-lg);
 		& button {
 			display: flex;
 			align-items: center;
@@ -472,8 +481,10 @@
 		color: var(--light-text);
 		background: var(--background);
 		border: 1px solid var(--accent3);
+		border-radius: var(--rounding-lg);
 		& .kv {
 			border: 1px solid var(--accent2);
+			border-radius: var(--rounding);
 		}
 		& .kv > div {
 			padding: 0.375rem 0.75rem;

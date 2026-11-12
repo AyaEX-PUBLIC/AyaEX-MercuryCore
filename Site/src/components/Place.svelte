@@ -135,7 +135,7 @@
 		display: flex;
 		justify-content: space-between;
 		margin-top: auto;
-		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
 		font-size: 0.75rem;
 		color: var(--grey-text);
 		& fa {

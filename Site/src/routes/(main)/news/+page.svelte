@@ -55,7 +55,7 @@
 	{:else}
 		{#if lead}
 			<a
-				class="lead panel"
+				class="lead panel overflow-clip"
 				href="/news/{lead.id}/{encode(lead.title)}">
 				<div class="frame">{@render cover(lead, false)}</div>
 				<div class="text">

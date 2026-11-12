@@ -69,7 +69,7 @@
 					<th scope="col">Active</th>
 					<th scope="col">Body</th>
 					<th scope="col">Color</th>
-					<th scope="col">Text Color</th>
+					<th scope="col">Text color</th>
 					<th scope="col">Creator</th>
 				</tr>
 			</thead>

@@ -121,8 +121,13 @@
 	input {
 		height: 2rem;
 		padding: 0 3.75rem 0 2.1rem !important;
-		font-size: 0.8125rem;
+		font-size: 0.875rem;
 		background: var(--darker);
+		/* 16px on touch screens, so phones don't zoom in */
+		@media (pointer: coarse) {
+			height: 2.5rem;
+			font-size: 1rem;
+		}
 	}
 
 	.hint {
@@ -146,6 +151,7 @@
 		padding: 0.25rem;
 		background: var(--background);
 		border: 1px solid var(--accent2);
+		border-radius: var(--rounding-lg);
 		box-shadow: 0 1rem 2rem -0.75rem rgb(0 0 0 / 0.7);
 		opacity: 0;
 		visibility: hidden;
@@ -166,6 +172,7 @@
 			color: var(--light-text);
 			background: none;
 			border: 0;
+			border-radius: var(--rounding-sm);
 			cursor: pointer;
 			&:hover,
 			&.focused {

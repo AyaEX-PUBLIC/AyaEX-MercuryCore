@@ -117,18 +117,18 @@
 		}
 	}
 
-	/* a column with a bar beside the current tab */
+	/* a column; the current tab sits on a lighter ground */
 	.vertical {
 		flex-direction: column;
 		gap: 0.125rem;
 		& a {
-			border-left: 2px solid transparent;
+			border-radius: var(--rounding);
 			&:hover {
 				background: var(--accent);
 			}
 			&[aria-selected="true"] {
-				background: var(--accent);
-				border-left-color: var(--primary);
+				color: var(--light-text);
+				background: var(--accent1);
 			}
 		}
 		@media (max-width: 767.9px) {
@@ -139,7 +139,7 @@
 			scrollbar-width: none;
 			box-shadow: inset 0 -1px 0 var(--accent2);
 			& a {
-				border-left: 0;
+				border-radius: 0;
 				border-bottom: 2px solid transparent;
 				&[aria-selected="true"] {
 					background: none;

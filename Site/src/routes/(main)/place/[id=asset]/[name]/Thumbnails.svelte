@@ -75,6 +75,7 @@
 		color: var(--light-text);
 		background: color-mix(in srgb, var(--background) 80%, transparent);
 		border: 1px solid var(--accent3);
+		border-radius: 999px;
 		&:hover {
 			background: var(--background);
 		}

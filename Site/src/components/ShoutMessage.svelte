@@ -324,7 +324,6 @@
 		}
 		&.mentioned {
 			background: var(--primary-soft);
-			box-shadow: inset 2px 0 0 var(--primary);
 		}
 		&.flash {
 			animation: flash 1.6s ease-out;
@@ -383,6 +382,7 @@
 			height: 1rem;
 			object-fit: cover;
 			background: var(--accent);
+			border-radius: var(--rounding-sm);
 		}
 		& b {
 			flex-shrink: 0;
@@ -413,6 +413,7 @@
 			color: var(--grey-text);
 			background: var(--accent);
 			border: 1px solid var(--accent2);
+			border-radius: 999px;
 			transition:
 				color 0.1s,
 				border-color 0.1s;
@@ -438,8 +439,8 @@
 			line-height: 1;
 		}
 		& .n {
-			font-family: var(--font-mono);
-			font-size: 0.6875rem;
+			font-size: 0.75rem;
+			font-variant-numeric: tabular-nums;
 		}
 		/* shown with the actions */
 		& .add {
@@ -468,8 +469,10 @@
 	.pfp {
 		height: 2.25rem;
 		margin-top: 0.125rem;
+		overflow: hidden;
 		background: var(--accent);
 		border: 1px solid var(--accent2);
+		border-radius: var(--rounding);
 		& img {
 			display: block;
 			width: 100%;
@@ -481,8 +484,8 @@
 	.side {
 		visibility: hidden;
 		padding-top: 0.2rem;
-		font-family: var(--font-mono);
-		font-size: 0.625rem;
+		font-size: 0.6875rem;
+		font-variant-numeric: tabular-nums;
 		line-height: 1.45rem;
 		color: var(--dim-text);
 		text-align: right;
@@ -512,8 +515,8 @@
 			font-size: 0.6875rem;
 		}
 		& time {
-			font-family: var(--font-mono);
-			font-size: 0.6875rem;
+			font-size: 0.75rem;
+			font-variant-numeric: tabular-nums;
 			color: var(--dim-text);
 			white-space: nowrap;
 		}
@@ -526,7 +529,7 @@
 
 	.edit {
 		margin-top: 0.25rem;
-		font-size: 0.875rem;
+		font-size: 1rem;
 		resize: vertical;
 	}
 
@@ -552,8 +555,10 @@
 		top: -0.75rem;
 		right: 1rem;
 		display: flex;
+		overflow: hidden;
 		background: var(--background);
 		border: 1px solid var(--accent2);
+		border-radius: var(--rounding);
 		opacity: 0;
 		pointer-events: none;
 		transition: opacity 0.1s;
@@ -586,7 +591,7 @@
 			color: var(--danger);
 		}
 		& .confirming {
-			font-family: var(--font-mono);
+			font-variant-numeric: tabular-nums;
 		}
 	}
 </style>

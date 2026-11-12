@@ -73,7 +73,7 @@
 				<div class="panel-head">
 					<span>Preview</span>
 					<form use:enhance={enhanceRegen} method="post" action="?/regen">
-						<button class="btn btn-sm btn-quatenary normal-case tracking-normal font-sans">
+						<button class="btn btn-sm btn-quatenary">
 							<fa fa-rotate></fa>
 							Regenerate
 						</button>
@@ -90,7 +90,7 @@
 				{/if}
 				<div class="avatar-type line-t">
 					<span class="grey-text text-sm">Avatar type</span>
-					<div class="flex">
+					<div class="flex gap-1">
 						{#each avatarRigs as rig}
 							<form use:enhance={enhanceRegen} method="post" action="?/rig&rig={rig}">
 								<button
@@ -236,6 +236,7 @@
 		height: 2.25rem;
 		padding: 0;
 		border: 1px solid rgb(0 0 0 / 0.35);
+		border-radius: var(--rounding-sm);
 		cursor: pointer;
 		transition: transform 0.1s;
 		&:hover {

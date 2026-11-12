@@ -191,6 +191,7 @@
 		line-height: 1.55;
 		background: var(--darker);
 		border: 1px solid var(--accent2);
+		border-radius: var(--rounding-lg);
 		& code {
 			padding: 0;
 			color: var(--light-text);
@@ -211,6 +212,7 @@
 		height: auto;
 		margin: 1.5rem 0;
 		border: 1px solid var(--accent2);
+		border-radius: var(--rounding-lg);
 	}
 
 	.scroll {

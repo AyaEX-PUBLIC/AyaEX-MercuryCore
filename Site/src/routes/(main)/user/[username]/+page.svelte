@@ -59,15 +59,15 @@
 				</div>
 				<div class="flex flex-wrap gap-x-6 gap-y-1 pt-3 text-sm">
 					<a href="/user/{data.username}/friends" class="grey-text">
-						<b class="light-text mono">{data.friendCount}</b>
+						<b class="light-text tnum">{data.friendCount}</b>
 						friends
 					</a>
 					<a href="/user/{data.username}/followers" class="grey-text">
-						<b class="light-text mono">{data.followerCount}</b>
+						<b class="light-text tnum">{data.followerCount}</b>
 						followers
 					</a>
 					<a href="/user/{data.username}/following" class="grey-text">
-						<b class="light-text mono">{data.followingCount}</b>
+						<b class="light-text tnum">{data.followingCount}</b>
 						following
 					</a>
 					<span class="grey-text" title="Player.UserId in game">
@@ -112,7 +112,7 @@
 	<div class="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[20rem_minmax(0,1fr)] gap-6 items-start">
 		<!-- Left: avatar and about -->
 		<div class="flex flex-col gap-6">
-			<section class="panel">
+			<section class="panel overflow-clip">
 				<div class="panel-head">
 					<span>Avatar</span>
 					{#if user?.permissionLevel >= 5}
@@ -120,7 +120,7 @@
 							use:enhance={enhanceRegen}
 							method="post"
 							action="?/rerender">
-							<button class="btn btn-sm btn-quatenary normal-case tracking-normal font-sans">
+							<button class="btn btn-sm btn-quatenary">
 								<fa fa-arrows-rotate></fa>
 								Rerender
 							</button>
@@ -223,13 +223,13 @@
 			{#if data.comments.length > 0}
 				<section>
 					<h2 class="section">Latest posts</h2>
-					<div class="panel">
+					<div class="panel overflow-clip">
 						{#each data.comments.toSorted((a, b) => b.created.getTime() - a.created.getTime()) as comment, num (comment.id)}
 							<a
 								in:fade={{ num, total: data.comments.length, max: 9 }}
 								href="/comment/{comment.id}"
 								class="post light-text">
-								<time class="eyebrow normal-case tracking-normal">
+								<time class="eyebrow">
 									{comment.created.toLocaleString()}
 								</time>
 								<span class="block break-words whitespace-pre-line pt-1">

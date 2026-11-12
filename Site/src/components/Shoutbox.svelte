@@ -714,16 +714,12 @@
 			transition:
 				color 0.15s,
 				background-color 0.15s;
-			& + button {
-				border-left: 1px solid var(--accent2);
-			}
 			& fa,
 			& .hash {
 				font-size: 0.6875rem;
 				color: var(--dim-text);
 			}
 			& .hash {
-				font-family: var(--font-mono);
 				font-size: 0.8125rem;
 			}
 			&:hover {
@@ -743,16 +739,15 @@
 			}
 		}
 		& .count {
-			padding: 0 0.3rem;
-			font-family: var(--font-mono);
-			font-size: 0.625rem;
+			padding: 0 0.375rem;
+			font-size: 0.6875rem;
 			font-weight: 500;
-			line-height: 0.875rem;
-			letter-spacing: 0.04em;
-			text-transform: uppercase;
+			font-variant-numeric: tabular-nums;
+			line-height: 1rem;
 			color: var(--primary-text);
 			background: var(--primary-soft);
-			border: 1px solid var(--primary-line);
+			border: 1px solid transparent;
+			border-radius: 999px;
 		}
 		& .mention .count {
 			color: #fff;
@@ -803,7 +798,7 @@
 		align-items: center;
 		gap: 0.75rem;
 		padding: 0.75rem 1rem 0.25rem;
-		font-size: 0.625rem;
+		font-size: 0.75rem;
 		color: var(--dim-text);
 		&::before,
 		&::after {
@@ -829,6 +824,7 @@
 		color: #fff;
 		background: var(--primary);
 		border: 0;
+		border-radius: 999px;
 		translate: -50% 0;
 		cursor: pointer;
 		box-shadow: 0 6px 18px rgb(0 0 0 / 0.35);

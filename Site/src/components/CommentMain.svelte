@@ -42,7 +42,7 @@
 			class={["userlink text-sm font-600", { "opacity-33": hidden }]}>
 			{comment.author.username}
 		</a>
-		<small class="eyebrow normal-case tracking-normal">
+		<small class="eyebrow">
 			{comment.created.toLocaleString()}
 		</small>
 	</div>

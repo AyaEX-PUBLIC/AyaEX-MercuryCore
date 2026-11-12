@@ -15,12 +15,14 @@
 		width: max-content;
 		max-width: 12rem;
 		padding: 0.25rem 0.5rem;
-		font-family: var(--font-mono);
-		font-size: 0.6875rem;
+		font-family: var(--font-sans);
+		font-size: 0.75rem;
 		font-weight: 500;
 		line-height: 1.4;
-		color: var(--background);
-		background: var(--light-text);
+		color: var(--light-text);
+		background: var(--accent1);
+		border: 1px solid var(--accent3);
+		border-radius: var(--rounding-sm);
 		translate: -50% -0.25rem;
 		opacity: 0;
 		pointer-events: none;

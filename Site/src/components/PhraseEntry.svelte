@@ -53,7 +53,7 @@
 		placeholder="{phraseLength} words, separated by spaces"
 		{@attach focus}></textarea>
 	<div class="status">
-		<span class="mono tnum">{Math.min(words.length, 99)}/{phraseLength} words</span>
+		<span class="tnum">{Math.min(words.length, 99)}/{phraseLength} words</span>
 		<span class={status[0]} aria-live="polite">{status[1]}</span>
 	</div>
 </div>
@@ -67,7 +67,8 @@
 		}
 		& textarea {
 			font-family: var(--font-mono);
-			font-size: 0.875rem;
+			/* 16px: phones don't zoom into it */
+			font-size: 1rem;
 			resize: none;
 		}
 	}

@@ -91,7 +91,7 @@
 
 	.price {
 		margin-top: auto;
-		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
 		font-size: 0.8125rem;
 		font-weight: 500;
 		color: var(--success);

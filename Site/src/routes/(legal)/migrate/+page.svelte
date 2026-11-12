@@ -52,8 +52,6 @@
 	.logout {
 		padding: 0;
 		font: inherit;
-		letter-spacing: inherit;
-		text-transform: inherit;
 		color: var(--primary-text);
 		background: none;
 		border: 0;

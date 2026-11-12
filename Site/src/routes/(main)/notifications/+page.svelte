@@ -39,7 +39,7 @@
 	</div>
 
 	{#if data.notifications.length > 0}
-		<div class="panel">
+		<div class="panel overflow-clip">
 			{#each data.notifications as notification (notification.id)}
 				<div class={["notification", { unread: !notification.read }]}>
 					<User user={notification.sender} size="2.75rem" bg="accent" class="self-start" />
@@ -48,7 +48,7 @@
 							<b class="text-sm">
 								{notificationNotes[notification.type]}
 							</b>
-							<time class="eyebrow normal-case tracking-normal">
+							<time class="eyebrow">
 								{notification.created.toLocaleString()}
 							</time>
 						</div>
@@ -83,7 +83,6 @@
 		}
 		&.unread {
 			background: var(--primary-soft);
-			box-shadow: inset 2px 0 0 var(--primary);
 		}
 	}
 </style>

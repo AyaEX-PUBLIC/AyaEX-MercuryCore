@@ -63,6 +63,9 @@
 		color: var(--light-text);
 		background: var(--background);
 		border: 0;
+		/* the tile around it is rounded and clips: keep the ring inside */
+		border-radius: inherit;
+		outline-offset: -2px;
 		cursor: pointer;
 		transition: background-color 0.15s;
 		&:hover {

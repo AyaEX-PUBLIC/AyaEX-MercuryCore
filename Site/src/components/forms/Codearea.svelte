@@ -56,5 +56,9 @@
 		font-family: var(--font-mono);
 		font-size: 0.8125rem;
 		tab-size: 4;
+		/* 16px on touch screens, so phones don't zoom in */
+		@media (pointer: coarse) {
+			font-size: 1rem;
+		}
 	}
 </style>

@@ -29,7 +29,7 @@
 	<div class="p-5 min-w-0 flex-1">
 		<div class="flex items-center gap-3 pb-4">
 			<User user={comment.author} full size="2rem" />
-			<time class="eyebrow normal-case tracking-normal ml-auto">
+			<time class="eyebrow ml-auto">
 				{comment.created.toLocaleString()}
 			</time>
 			<span class="dropdown">
@@ -67,12 +67,14 @@
 		display: flex;
 		background: var(--background);
 		border: 1px solid var(--accent2);
+		border-radius: var(--rounding-lg);
 		&.pinned {
-			border-left: 2px solid var(--success);
+			border-color: var(--success-line);
 		}
 		& :global(.votes) {
 			background: var(--darker);
 			border-right: 1px solid var(--accent2);
+			border-radius: var(--rounding-lg) 0 0 var(--rounding-lg);
 		}
 	}
 </style>

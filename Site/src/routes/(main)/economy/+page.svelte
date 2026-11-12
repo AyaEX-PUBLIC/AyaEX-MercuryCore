@@ -73,7 +73,6 @@
 
 <style>
 	.balance {
-		font-family: var(--font-mono);
 		font-size: 2rem;
 		font-weight: 500;
 		font-variant-numeric: tabular-nums;

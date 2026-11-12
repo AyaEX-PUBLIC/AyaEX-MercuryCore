@@ -68,8 +68,8 @@
 						<thead>
 							<tr>
 								<th scope="col">Task ID</th>
-								<th scope="col">Render Type</th>
-								<th scope="col">User/Asset Requested</th>
+								<th scope="col">Render type</th>
+								<th scope="col">User/asset requested</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -100,9 +100,9 @@
 		<table id="rendertable" class="w-full m-0">
 			<thead>
 				<tr>
-					<th scope="col">Task id</th>
+					<th scope="col">Task ID</th>
 					<th scope="col">Render type</th>
-					<th scope="col">User/Asset requested</th>
+					<th scope="col">User/asset requested</th>
 					<th scope="col">Status</th>
 					<th scope="col">Time started</th>
 					<th scope="col">Time completed</th>

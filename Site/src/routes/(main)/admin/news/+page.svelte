@@ -325,6 +325,7 @@
 		padding: 0.625rem 1rem;
 		background: var(--accent);
 		border: 1px solid var(--accent2);
+		border-radius: var(--rounding-lg);
 	}
 
 	.meta {
@@ -351,6 +352,7 @@
 		object-fit: cover;
 		margin-bottom: 0.5rem;
 		border: 1px solid var(--accent2);
+		border-radius: var(--rounding-lg);
 	}
 
 	.check {
@@ -377,6 +379,10 @@
 		line-height: 1.6;
 		resize: vertical;
 		tab-size: 4;
+		/* 16px on touch screens, so phones don't zoom in */
+		@media (pointer: coarse) {
+			font-size: 1rem;
+		}
 	}
 
 	.preview {
@@ -393,6 +399,7 @@
 		padding: 0.75rem 1rem;
 		background: var(--accent);
 		border: 1px solid var(--accent2);
+		border-radius: var(--rounding-lg);
 		& summary {
 			cursor: pointer;
 		}

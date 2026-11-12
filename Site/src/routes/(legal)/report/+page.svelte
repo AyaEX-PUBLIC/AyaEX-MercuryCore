@@ -17,7 +17,6 @@
 <div class="ctnr max-w-180">
 	<div class="page-head">
 		<div>
-			<div class="eyebrow">Report</div>
 			<h1>Report {data.reportee}</h1>
 			<p>Tell us how you think {data.reportee} is breaking the rules.</p>
 		</div>
