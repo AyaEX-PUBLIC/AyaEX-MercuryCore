@@ -20,6 +20,8 @@
 		icon: string
 		/** Paths, besides href, that count as being on this link's page */
 		also?: string[]
+		/** Only in the phone menu: the header's balance, bell and account menu lead there */
+		menuOnly?: boolean
 	}
 
 	// Places to go on the site...
@@ -56,9 +58,9 @@
 					},
 					{ name: "Invites", href: "/invites", icon: "fa-envelopes-bulk" },
 					{ name: "Inventory", href: "/inventory", icon: "fa-box-open-full" },
-					{ name: "Economy", href: "/economy", icon: "fa-money-bill-transfer" },
-					{ name: "Notifications", href: "/notifications", icon: "fa-bell" },
-					{ name: "Settings", href: "/settings", icon: "fa-gears" },
+					{ name: "Economy", href: "/economy", icon: "fa-money-bill-transfer", menuOnly: true },
+					{ name: "Notifications", href: "/notifications", icon: "fa-bell", menuOnly: true },
+					{ name: "Settings", href: "/settings", icon: "fa-gears", menuOnly: true },
 					...(user.permissionLevel >= 4
 						? [{ name: "Admin", href: "/admin", icon: "fa-diamond-half-stroke" }]
 						: [])
@@ -183,7 +185,7 @@
 	<nav aria-label="Your pages" class="subbar <lg:hidden">
 		<div class="ctnr flex items-center gap-6">
 			<div class="links">
-				{#each mine as link}
+				{#each mine.filter(link => !link.menuOnly) as link}
 					<a
 						href={link.href}
 						aria-current={current === link.href ? "page" : undefined}>
