@@ -39,7 +39,6 @@
 		<div>
 			<div class="eyebrow">Play</div>
 			<h1>Casino</h1>
-			<p>Four small games played with {page.data.siteName} currency.</p>
 		</div>
 		<div class="flex items-center gap-3">
 			{#if balance !== null && balance !== undefined}
@@ -69,8 +68,7 @@
 	{@render children()}
 
 	<p class="grey-text text-sm pt-10 text-center">
-		Every game returns about 93% of what's bet over time, and the server decides every outcome. Play for fun:
-		{page.data.siteName} currency has no real-world value.
+		Games return about 93% of bets over time. {page.data.siteName} currency has no real-world value.
 	</p>
 </div>
 

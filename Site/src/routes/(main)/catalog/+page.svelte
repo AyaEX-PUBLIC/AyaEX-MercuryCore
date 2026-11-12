@@ -31,7 +31,6 @@
 		<div>
 			<div class="eyebrow">Shop</div>
 			<h1>Catalog</h1>
-			<p>Hats, faces, clothing and gear to dress up your character.</p>
 		</div>
 		<a href="/develop" class="btn btn-tertiary">
 			<fa fa-hammer></fa>
@@ -61,8 +60,7 @@
 				{#snippet failed(_, reset)}
 					<div class="empty">
 						<b>Couldn't load the items</b>
-						<p class="pb-3!">An error occurred while loading the assets.</p>
-						<button class="btn btn-sm btn-tertiary" onclick={reset}>
+						<button class="btn btn-sm btn-tertiary mt-3" onclick={reset}>
 							Retry
 						</button>
 					</div>

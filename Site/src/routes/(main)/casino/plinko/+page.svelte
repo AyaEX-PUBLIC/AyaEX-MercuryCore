@@ -152,9 +152,6 @@
 			</div>
 		</div>
 		<button type="button" class="btn btn-primary" disabled={sending} onclick={drop}>Drop a horse</button>
-		<p class="grey-text text-sm">
-			You can drop several at once. The risk can be changed once every horse has landed.
-		</p>
 		{#if error}
 			<p class="text-red-400 text-sm">{error}</p>
 		{/if}

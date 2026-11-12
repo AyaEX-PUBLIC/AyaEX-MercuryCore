@@ -117,10 +117,6 @@
 		<div>
 			<div class="eyebrow">Download</div>
 			<h1>Console clients</h1>
-			<p>
-				In a browser there's nothing to download: open a game and press Play. To
-				play on a console, install its client below.
-			</p>
 		</div>
 	</div>
 

@@ -25,7 +25,6 @@
 		<div>
 			<Breadcrumbs path={[["Create", "/develop"]]} final="New place" />
 			<h1>Create a place</h1>
-			<p>Give it a name now. You can upload the place file and pictures in its settings afterwards.</p>
 			{#if places.limit !== null}
 				<p class="light-text">
 					{#if full}

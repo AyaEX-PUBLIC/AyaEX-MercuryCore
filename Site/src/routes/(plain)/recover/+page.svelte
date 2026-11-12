@@ -10,12 +10,6 @@
 	let formData = $derived(superForm(data.form))
 	export const snapshot = formData
 
-	const descriptions: [string, string][] = [
-		[
-			"Account recovery",
-			"Enter your email address and we'll send you instructions to access your account."
-		]
-	]
 </script>
 
 <Head
@@ -24,7 +18,7 @@
 	description="Recover your {data.siteName} account." />
 
 
-<LoginShell name={data.siteName} tagline={data.tagline} {descriptions}>
+<LoginShell name={data.siteName}>
 	<h2>Recover your account</h2>
 	<p>
 		Don't yet have an account?

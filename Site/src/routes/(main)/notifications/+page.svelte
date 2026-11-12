@@ -30,11 +30,9 @@
 		<div>
 			<div class="eyebrow">You</div>
 			<h1>Notifications</h1>
-			<p>
-				{data.count > 0
-					? `${data.count} notification${data.count === 1 ? "" : "s"}. Opening this page marks them all as read.`
-					: "Friend requests, replies and more will show up here."}
-			</p>
+			{#if data.count > 0}
+				<p>{data.count} new</p>
+			{/if}
 		</div>
 	</div>
 

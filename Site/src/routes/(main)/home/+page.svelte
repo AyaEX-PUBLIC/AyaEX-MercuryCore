@@ -93,7 +93,6 @@
 				<div class="panel-head"><span>Shoutbox</span></div>
 				<div class="empty m-4">
 					<b>No channels yet</b>
-					<p>An administrator can add some in the admin panel.</p>
 				</div>
 			</section>
 		{/if}
@@ -144,8 +143,7 @@
 					</div>
 				{:else}
 					<p class="grey-text text-sm p-4">
-						No friends yet. Find people in games, or search for
-						them by name.
+						No friends yet.
 					</p>
 				{/if}
 			</section>

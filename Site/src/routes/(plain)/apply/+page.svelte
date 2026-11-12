@@ -25,17 +25,6 @@
 		form?.code ? `${page.url.origin}/apply/status#${form.code}` : ""
 	)
 
-	const descriptions: [string, string][] = [
-		[
-			"No invite?",
-			"Tell us a little about yourself and staff will look at your application."
-		],
-		[
-			"Keep your link",
-			"You'll get a private link to check on it. If you're accepted, it gives you your invite."
-		]
-	]
-
 	async function copy() {
 		try {
 			await navigator.clipboard.writeText(statusLink)
@@ -49,7 +38,7 @@
 	title="Apply to join"
 	description="Apply to join {data.siteName}." />
 
-<LoginShell name={data.siteName} tagline={data.tagline} {descriptions}>
+<LoginShell name={data.siteName}>
 	{#if form?.code}
 		<h2>Application sent</h2>
 		<p class="pb-4">

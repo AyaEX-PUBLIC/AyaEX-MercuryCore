@@ -19,5 +19,5 @@
 		label="Avatar type"
 		options={placeRigTypes}
 		selected={data.rigType}
-		help="Both lets each player use the avatar type chosen on their Character page. Changes apply to players who join after saving." />
+		help="Both uses each player's own choice. Applies to players who join after saving." />
 </Form>

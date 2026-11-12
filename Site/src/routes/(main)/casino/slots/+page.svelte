@@ -205,7 +205,6 @@
 				</tr>
 			</tbody>
 		</table>
-		<p class="grey-text text-sm px-4 py-3">Pays on the middle line, as a multiple of the bet.</p>
 	</section>
 </div>
 

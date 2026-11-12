@@ -37,6 +37,5 @@
 {:else}
 	<div class="empty">
 		<b>No {tabData.currentTab} available</b>
-		<p>Check back later, or <a href="/develop">make some yourself</a>.</p>
 	</div>
 {/if}

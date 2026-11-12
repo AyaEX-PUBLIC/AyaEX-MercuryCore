@@ -14,7 +14,6 @@
 		<div>
 			<div class="eyebrow">Community</div>
 			<h1>Groups</h1>
-			<p>Join groups to hang out with people who like the same things. Games can check which groups you're in.</p>
 		</div>
 		{#if (data.user?.permissionLevel ?? 0) >= 5}
 			<a href="/groups/create" class="btn btn-primary">

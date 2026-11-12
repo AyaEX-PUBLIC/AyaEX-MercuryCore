@@ -29,7 +29,6 @@
 		<div>
 			<div class="eyebrow">You</div>
 			<h1>Settings</h1>
-			<p>Your profile, account, security and how the site looks for you.</p>
 		</div>
 		<a href="/user/{user.username}" class="btn btn-tertiary">
 			<fa fa-user></fa>
@@ -44,7 +43,6 @@
 			<section class="panel">
 				<div class="panel-head">Profile</div>
 				<div class="p-5">
-					<p class="grey-text text-sm">Change your description, site theme and more.</p>
 					<Profile {data} />
 				</div>
 			</section>
@@ -54,7 +52,6 @@
 			<section class="panel">
 				<div class="panel-head">Account</div>
 				<div class="p-5">
-					<p class="grey-text text-sm">Information about your account.</p>
 					<Account {data} />
 				</div>
 			</section>

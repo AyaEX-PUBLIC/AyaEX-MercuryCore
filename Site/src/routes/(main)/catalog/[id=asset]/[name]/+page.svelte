@@ -187,7 +187,6 @@
 		{:else}
 			<div class="empty mt-4">
 				<b>No comments yet</b>
-				<p>Be the first to post one!</p>
 			</div>
 		{/if}
 	</section>

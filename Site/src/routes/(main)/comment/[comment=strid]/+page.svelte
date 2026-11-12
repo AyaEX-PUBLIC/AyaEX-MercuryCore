@@ -112,7 +112,6 @@
 		{:else}
 			<div class="empty mt-4">
 				<b>No replies yet</b>
-				<p>Be the first to post one!</p>
 			</div>
 		{/if}
 	</div>

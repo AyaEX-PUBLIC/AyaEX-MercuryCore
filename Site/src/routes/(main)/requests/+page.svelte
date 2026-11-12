@@ -17,11 +17,9 @@
 		<div>
 			<div class="eyebrow">Social</div>
 			<h1>Friends</h1>
-			<p>
-				{data.users.length > 0
-					? `You have ${data.users.length} friend request${data.users.length === 1 ? "" : "s"} waiting.`
-					: "People who want to be your friend show up here."}
-			</p>
+			{#if data.users.length > 0}
+				<p>{data.users.length} waiting</p>
+			{/if}
 		</div>
 	</div>
 
@@ -64,7 +62,6 @@
 	{:else}
 		<div class="empty">
 			<b>No friend requests</b>
-			<p>When someone sends you a request, you can accept it here.</p>
 		</div>
 	{/if}
 </div>

@@ -60,9 +60,7 @@
 			{/if}
 
 			<small class="formhelp">
-				This private server link will allow users to join your server.
-				Your server (if private) cannot be accessed by other players
-				without this link.
+				Anyone with this link can join, even when the game is private.
 			</small>
 		</div>
 	</fieldset>

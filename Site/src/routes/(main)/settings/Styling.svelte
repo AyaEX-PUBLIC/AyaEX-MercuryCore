@@ -34,7 +34,7 @@
 		name="css"
 		label="Custom CSS"
 		placeholder="/* Enter your CSS here! Maximum 10 000 characters. */"
-		help="This styling will be applied to every page, only for you. Maximum 10 000 characters. Rules, @media, @supports and @keyframes; no url(), @import or @font-face." />
+		help="Applies to every page, only for you. Up to 10 000 characters; no url(), @import or @font-face." />
 
 	<span class="pr-2">
 		<button

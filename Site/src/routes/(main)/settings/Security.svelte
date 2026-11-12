@@ -100,10 +100,7 @@
 <h3 class="text-base pt-6 mt-6 line-t">Sessions</h3>
 
 <p class="grey-text text-sm pt-2 pb-5">
-	Invalidate all of your account sessions. <span class="text-red-400">
-		This logs you out of {data.siteName} on all browsers and devices.
-	</span>
-	Use in the event of a security breach.
+	<span class="text-red-400">Logs you out on every browser and device.</span>
 </p>
 
 <form method="post" action="?/sessions" use:enhance>

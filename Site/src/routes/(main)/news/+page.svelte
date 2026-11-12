@@ -50,7 +50,6 @@
 		<div class="empty">
 			<fa fa-bullhorn class="text-2xl pb-2"></fa>
 			<strong>No news yet</strong>
-			<p>Announcements about the project will appear here.</p>
 		</div>
 	{:else}
 		{#if lead}

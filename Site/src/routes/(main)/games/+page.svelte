@@ -14,7 +14,6 @@
 		<div>
 			<div class="eyebrow">Play</div>
 			<h1>Games</h1>
-			<p>Places made by the community. Open one and press Play to jump in.</p>
 		</div>
 		<a href="/games/create" class="btn btn-primary">
 			<fa fa-plus></fa>
@@ -35,7 +34,6 @@
 	{:else}
 		<div class="empty">
 			<b>No games yet</b>
-			<p>Be the first to <a href="/games/create">create one</a>!</p>
 		</div>
 	{/if}
 </div>

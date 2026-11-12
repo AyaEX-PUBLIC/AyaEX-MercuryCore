@@ -52,9 +52,6 @@
 			<section class="panel">
 				<div class="panel-head">Server view</div>
 				<div class="p-5">
-					<p class="grey-text text-sm">
-						Change the title, pictures and description of your place.
-					</p>
 					<ViewForm {data} />
 				</div>
 			</section>
@@ -64,9 +61,6 @@
 			<section class="panel">
 				<div class="panel-head">Network</div>
 				<div class="p-5">
-					<p class="grey-text text-sm">
-						Change the network configurations of your server.
-					</p>
 					<NetworkForm {data} />
 				</div>
 			</section>
@@ -76,9 +70,6 @@
 			<section class="panel">
 				<div class="panel-head">Avatar</div>
 				<div class="p-5">
-					<p class="grey-text text-sm">
-						Choose whether players spawn as R6 or R15 characters.
-					</p>
 					{#key data.rigType}
 						<AvatarForm {data} />
 					{/key}
@@ -118,10 +109,6 @@
 			<section class="panel">
 				<div class="panel-head">Store</div>
 				<div class="p-5">
-					<p class="grey-text text-sm">
-						Sell game passes and developer products, and create badges
-						for your game. Sales are paid to you in {data.siteName} currency.
-					</p>
 					<Store {data} />
 				</div>
 			</section>

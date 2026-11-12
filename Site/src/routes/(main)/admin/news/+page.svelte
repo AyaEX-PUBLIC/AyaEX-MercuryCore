@@ -92,7 +92,6 @@
 		<div>
 			<Breadcrumbs path={[["Admin", "/admin"]]} final="News" />
 			<h1>News</h1>
-			<p>Announcements for the News page, written in Markdown.</p>
 		</div>
 		<a href="/news" class="btn btn-sm btn-tertiary">
 			<fa fa-arrow-right></fa>

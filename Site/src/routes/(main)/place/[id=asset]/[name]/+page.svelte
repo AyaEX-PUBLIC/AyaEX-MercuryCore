@@ -382,7 +382,7 @@
 					</div>
 				{:else}
 					<p class="grey-text text-sm self-center">
-						Nobody's playing right now. Press Join to start a server.
+						Nobody's playing right now.
 					</p>
 				{/if}
 			</div>
@@ -445,7 +445,6 @@
 		{:else}
 			<div class="empty">
 				<b>No game passes</b>
-				<p>This game has no game passes for sale.</p>
 			</div>
 		{/if}
 	</Tab>
@@ -477,7 +476,6 @@
 		{:else}
 			<div class="empty">
 				<b>No badges</b>
-				<p>This game has no badges yet.</p>
 			</div>
 		{/if}
 	</Tab>

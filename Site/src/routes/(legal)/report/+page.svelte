@@ -18,7 +18,6 @@
 	<div class="page-head">
 		<div>
 			<h1>Report {data.reportee}</h1>
-			<p>Tell us how you think {data.reportee} is breaking the rules.</p>
 		</div>
 	</div>
 

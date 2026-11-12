@@ -53,10 +53,7 @@
 
 <Head name={data.siteName} title="Your application" />
 
-<LoginShell
-	name={data.siteName}
-	tagline={data.tagline}
-	descriptions={[["Your application", "Check back here: if you're accepted, this page gives you your invite."]]}>
+<LoginShell name={data.siteName}>
 	{#if loading}
 		<h2>Checking...</h2>
 	{:else if error}

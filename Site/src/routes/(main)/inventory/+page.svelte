@@ -23,7 +23,6 @@
 		<div>
 			<div class="eyebrow">You</div>
 			<h1>Inventory</h1>
-			<p>Everything you own. Wear items from the <a href="/character">Character</a> page.</p>
 		</div>
 		<a href="/catalog" class="btn btn-tertiary">
 			<fa fa-book-open-cover></fa>
@@ -50,7 +49,6 @@
 	{:else}
 		<div class="empty">
 			<b>You don't have any {tabData.currentTab} yet</b>
-			<p>Head to the <a href="/catalog?tab={tabData.currentTab}">catalog</a> to get some!</p>
 		</div>
 	{/if}
 </SidebarShell>

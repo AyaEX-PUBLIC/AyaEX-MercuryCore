@@ -46,7 +46,6 @@
 		{:else}
 			<div class="empty">
 				<b>No posts in this category yet</b>
-				<p>Be the first to write one!</p>
 			</div>
 		{/if}
 	</div>

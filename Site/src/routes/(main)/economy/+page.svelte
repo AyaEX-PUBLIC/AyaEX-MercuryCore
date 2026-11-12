@@ -16,7 +16,6 @@
 		<div>
 			<div class="eyebrow">You</div>
 			<h1>Economy</h1>
-			<p>Your balance and the currency you've sent and received.</p>
 		</div>
 	</div>
 

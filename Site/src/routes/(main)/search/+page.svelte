@@ -94,6 +94,6 @@
 {#snippet nothing()}
 	<div class="empty">
 		<b>No results</b>
-		<p>Nothing matched "{data.query}". Try another word or category.</p>
+		<p>Nothing matched "{data.query}".</p>
 	</div>
 {/snippet}

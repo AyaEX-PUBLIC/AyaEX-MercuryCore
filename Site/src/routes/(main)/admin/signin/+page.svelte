@@ -20,10 +20,6 @@
 		<div>
 			<Breadcrumbs path={[["Admin", "/admin"]]} final="Sign-in" />
 			<h1>Sign-in</h1>
-			<p>
-				Accounts sign in with a 12-word recovery phrase. Accounts made
-				before phrases must make one before they can do anything else.
-			</p>
 		</div>
 	</div>
 

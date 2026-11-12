@@ -30,7 +30,6 @@
 		<div>
 			<Breadcrumbs path={[["Create", "/develop"]]} final="New item" />
 			<h1>Create an item</h1>
-			<p>Upload your design. Items are reviewed before they appear in the catalog.</p>
 		</div>
 	</div>
 
@@ -62,7 +61,7 @@
 				type="file"
 				name="asset"
 				label="Asset"
-				help="Up to 20MB. Images can be most popular image formats; audio can be MP3, Ogg Vorbis or WAV." />
+				help="Up to 20MB. Audio: MP3, OGG or WAV." />
 		{/if}
 	</Form>
 </div>

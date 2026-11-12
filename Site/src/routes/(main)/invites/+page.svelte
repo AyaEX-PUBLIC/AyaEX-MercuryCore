@@ -41,16 +41,11 @@
 		<div>
 			<div class="eyebrow">You</div>
 			<h1>Invites</h1>
-			<p>
-				{#if data.registration === "invite"}
-					{data.siteName} is invite-only. Give an invite to someone
-					you trust: who invited whom is recorded.
-				{:else if data.registration === "open"}
-					Registration is open right now, so nobody needs an invite.
-				{:else}
-					Registration is closed right now.
-				{/if}
-			</p>
+			{#if data.registration === "invite"}
+				<p>{data.siteName} is invite-only. Who invited whom is recorded.</p>
+			{:else if data.registration === "closed"}
+				<p>Registration is closed right now.</p>
+			{/if}
 		</div>
 	</div>
 
@@ -170,11 +165,6 @@
 			{:else}
 				<div class="empty m-4">
 					<b>No invites yet</b>
-					<p>
-						{data.purchase.enabled
-							? "Buy one to bring a friend."
-							: "Staff can give invites out."}
-					</p>
 				</div>
 			{/if}
 		</section>

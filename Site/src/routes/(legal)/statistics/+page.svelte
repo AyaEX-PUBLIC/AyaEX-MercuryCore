@@ -21,7 +21,6 @@
 		<div>
 			<div class="eyebrow">{data.siteName}</div>
 			<h1>Statistics</h1>
-			<p>How big {data.siteName} has grown so far.</p>
 		</div>
 	</div>
 

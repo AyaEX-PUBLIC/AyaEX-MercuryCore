@@ -150,8 +150,7 @@
 						<p class="whitespace-pre-line break-words p-0">{data.description}</p>
 					{:else if data.username === user.username}
 						<p class="grey-text text-sm p-0">
-							Add a description in <a href="/settings">Settings</a>
-							to tell others about yourself.
+							Add a description in <a href="/settings">Settings</a>.
 						</p>
 					{:else}
 						<p class="grey-text text-sm p-0">No description yet.</p>

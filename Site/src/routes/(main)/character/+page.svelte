@@ -59,7 +59,6 @@
 		<div>
 			<div class="eyebrow">Avatar</div>
 			<h1>Character</h1>
-			<p>Choose what you wear and your body colours. Changes show up the next time you join a game.</p>
 		</div>
 		<a href="/catalog" class="btn btn-tertiary">
 			<fa fa-book-open-cover></fa>
@@ -103,9 +102,6 @@
 						{/each}
 					</div>
 				</div>
-				<p class="grey-text text-xs px-4 pb-4">
-					Used in games that let players choose. Some games always use R6 or R15.
-				</p>
 			</section>
 
 			<section class="panel">
@@ -122,7 +118,6 @@
 						{/each}
 					</div>
 				</div>
-				<p class="grey-text text-xs text-center px-4 pb-4">Click a body part to change its colour.</p>
 			</section>
 		</div>
 
@@ -145,18 +140,10 @@
 			{:else if tabData.currentTab === "Recent"}
 				<div class="empty">
 					<b>You don't have any items yet</b>
-					<p>
-						Head to the <a href="/catalog">catalog</a> to get some!
-					</p>
 				</div>
 			{:else}
 				<div class="empty">
 					<b>You don't have any {tabData.currentTab} yet</b>
-					<p>
-						Head to the
-						<a href="/catalog?tab={tabData.currentTab}">catalog</a>
-						to get some!
-					</p>
 				</div>
 			{/if}
 		</section>
@@ -209,7 +196,7 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 0.75rem;
-		padding: 0.75rem 1rem 0.5rem;
+		padding: 0.75rem 1rem;
 	}
 
 	.bodyPart {

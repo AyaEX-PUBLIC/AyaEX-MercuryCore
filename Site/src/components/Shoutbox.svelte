@@ -624,7 +624,6 @@
 					<p>Loading messages...</p>
 				{:else}
 					<b>No messages yet</b>
-					<p>Say hi to get #{channel?.name || "the shoutbox"} started!</p>
 				{/if}
 			</div>
 		{/each}

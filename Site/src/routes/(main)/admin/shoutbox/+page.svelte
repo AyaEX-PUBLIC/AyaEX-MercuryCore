@@ -83,11 +83,6 @@
 		<div>
 			<Breadcrumbs path={[["Admin", "/admin"]]} final="Shoutbox" />
 			<h1>Shoutbox channels</h1>
-			<p>
-				Channels are shown on everyone's home page, in this order.
-				Readers below a channel's level don't see it at all; moderators
-				can delete messages and aren't slowed down.
-			</p>
 		</div>
 	</div>
 
