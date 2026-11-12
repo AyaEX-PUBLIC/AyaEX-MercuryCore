@@ -260,7 +260,6 @@
 						<th>From</th>
 						<th>Time</th>
 						<th>Amount</th>
-						<th>Fee</th>
 						<th>To</th>
 						<th>Note & link</th>
 					</tr>
@@ -271,7 +270,7 @@
 							<Transaction {transaction} users={data.users} currencySymbol={data.currencySymbol} />
 						</tr>
 					{:else}
-						<tr><td colspan="7" class="grey-text py-4">Nothing here</td></tr>
+						<tr><td colspan="6" class="grey-text py-4">Nothing here</td></tr>
 					{/each}
 				</tbody>
 			</table>

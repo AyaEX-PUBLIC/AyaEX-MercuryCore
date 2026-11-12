@@ -48,14 +48,6 @@
 		{currencySymbol}{c1}{c2 ? "." : ""}{c2}
 	</span>
 </td>
-<td>
-	{#if transaction.Type === "Transaction"}
-		{@const [, f1, f2] = beautifyCurrency(transaction.Fee)}
-		<span class="tnum text-amber-400 whitespace-nowrap">
-			{currencySymbol}{f1}{f2 ? "." : ""}{f2}
-		</span>
-	{/if}
-</td>
 
 <td>
 	{#if transaction.Type !== "Burn" && users[transaction.To]}

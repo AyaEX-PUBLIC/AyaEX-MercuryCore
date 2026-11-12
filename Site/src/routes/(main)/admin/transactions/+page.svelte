@@ -32,7 +32,6 @@
 				<th>From</th>
 				<th>Time</th>
 				<th>Amount</th>
-				<th>Fee</th>
 				<th>To</th>
 				<th>Note & link</th>
 			</tr>

@@ -80,7 +80,6 @@ type TxTypes =
 			Amount: number
 			Link: string
 			Returns: number[]
-			Fee: number
 	  }
 	| {
 			Type: "Mint"
