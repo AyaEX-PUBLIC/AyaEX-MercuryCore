@@ -24,7 +24,7 @@ export async function GET({ locals, params }) {
 	if (asset.visibility === "Moderated") redirect(302, "/moderated.svg")
 	// If the asset is pending review
 	if (asset.visibility !== "Visible" && user.permissionLevel < 4)
-		redirect(302, "/error/mQuestion.svg")
+		redirect(302, "/pending.svg")
 
 	// sounds have no picture
 	if (asset.type === 3) redirect(302, "/audio.svg")

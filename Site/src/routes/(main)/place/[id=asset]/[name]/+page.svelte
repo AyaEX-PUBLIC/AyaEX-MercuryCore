@@ -507,7 +507,7 @@
 		</div>
 		{#if current === "success"}
 			<span class="text-xl font-600">
-				"{place.name}" is ready to play! Have fun!
+				"{place.name}" is ready to play.
 			</span>
 		{:else if current === "waiting"}
 			<span class="text-xl font-600">
@@ -515,11 +515,11 @@
 			</span>
 		{:else if current === "starting"}
 			<span class="text-xl font-600">
-				Starting server for "{place.name}"... This may take a minute.
+				Starting the server for "{place.name}". This can take a minute.
 			</span>
 		{:else if current === "ready"}
 			<span class="text-xl font-600">
-				The server for "{place.name}" is ready! Launching the game...
+				The server for "{place.name}" is ready. Opening the game…
 			</span>
 		{:else if current === "noplacefile"}
 			<span class="text-xl font-600">
@@ -624,6 +624,7 @@
 		inset: -0.5rem;
 		border: 2px solid var(--accent2);
 		border-top-color: var(--primary);
+		border-radius: 50%;
 		animation: spin 0.9s linear infinite;
 	}
 

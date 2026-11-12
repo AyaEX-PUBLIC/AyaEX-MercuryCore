@@ -3,62 +3,65 @@
 
 <head>
 	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
 	<title>%sveltekit.error.message%</title>
 
 	<style>
 		body {
-			font-family: sans-serif;
+			margin: 0;
+			min-height: 100vh;
 			display: flex;
-			flex-direction: column;
 			align-items: center;
 			justify-content: center;
-			background: #100f0e;
-			color: #f6f4f3;
-			overflow: hidden;
-			height: 100vh;
+			font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+			line-height: 1.5;
+			background: #18181a;
+			color: #fafafa;
 		}
 
-		#error {
-			display: flex;
-			align-items: center;
-			max-width: 32rem;
+		main {
+			max-width: 30rem;
 			margin: 0 1rem;
 		}
 
-		#status {
-			font-weight: 200;
-			font-size: 3rem;
-			line-height: 1;
-			position: relative;
-			top: -0.05rem;
+		p {
+			margin: 0;
+			font-size: 0.8125rem;
+			font-weight: 500;
+			color: #a2a2a9;
 		}
 
-		#message {
-			border-left: 1px solid #ccc;
-			padding-left: 1rem;
-			margin-left: 1rem;
-			min-height: 2.5rem;
-			display: flex;
-			align-items: center;
+		h1 {
+			margin: 0.25rem 0 1.5rem;
+			font-size: 1.875rem;
+			font-weight: 600;
+			letter-spacing: -0.02em;
+			line-height: 1.2;
+		}
 
-			& h1 {
-				font-weight: 400;
-				font-size: 1em;
-				margin: 0;
-			}
+		a {
+			display: inline-block;
+			padding: 0.5rem 1rem;
+			border-radius: 0.375rem;
+			background: #c4511a;
+			color: #fff;
+			font-size: 0.9375rem;
+			font-weight: 500;
+			text-decoration: none;
+		}
+
+		a:hover {
+			background: #d45f25;
 		}
 	</style>
 </head>
 
 <body>
-	<div id="error">
-		<span id="status">%sveltekit.status%</span>
-		<div id="message">
-			<h1>%sveltekit.error.message% :(</h1>
-		</div>
-	</div>
-	<br>
-	<a href="/">go home?</a>
+	<main>
+		<p>Error %sveltekit.status%</p>
+		<h1>%sveltekit.error.message%</h1>
+		<a href="/">Go to home</a>
+	</main>
 </body>
 
 </html>

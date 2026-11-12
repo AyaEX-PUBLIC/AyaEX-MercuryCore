@@ -5,7 +5,6 @@
 	import Footer from "$components/Footer.svelte"
 	import Head from "$components/Head.svelte"
 	import Navbar from "$components/Navbar.svelte"
-	import PixelField from "$components/PixelField.svelte"
 
 	const {
 		data
@@ -29,56 +28,21 @@
 <Navbar {data} />
 
 <main class="flex-1 flex flex-col">
-	<section class="error flex-1">
-		<PixelField
-			clear={0.9}
-			clearAt={[0.5, 0.5, 0.55, 0.36]}
-			fadeTop={0.05}
-			fadeBottom={0.05}
-			density={0.9}
-			seed={status} />
-		<div class="ctnr relative flex flex-col items-center justify-center text-center h-full py-24">
-			<a
-				href="https://http.cat/images/{status}.jpg"
-				target="_blank"
-				rel="noreferrer"
-				class="code light-text">
-				{status}
+	<div class="ctnr flex-1 flex flex-col justify-center py-20">
+		<div class="max-w-120">
+			<a href="https://http.cat/images/{status}.jpg" target="_blank" rel="noreferrer" class="eyebrow">
+				Error {status}
 			</a>
-			<h1 class="pt-4">{title()}</h1>
+			<h1>{title()}</h1>
 			{#if page.error?.message && !generic.test(page.error.message)}
-				<p class="grey-text pt-3 max-w-120">{page.error.message}</p>
+				<p class="grey-text pt-3">{page.error.message}</p>
 			{/if}
-			<div class="flex flex-wrap justify-center gap-3 pt-6">
-				<a href={data.user ? "/home" : "/"} class="btn btn-primary">
-					<fa fa-house-chimney></fa>
-					Head home
-				</a>
-				<button class="btn btn-quatenary" onclick={() => history.back()}>
-					<fa fa-arrow-left></fa>
-					Go back
-				</button>
+			<div class="flex flex-wrap gap-3 pt-6">
+				<a href={data.user ? "/home" : "/"} class="btn btn-primary">Go to home</a>
+				<button type="button" class="btn btn-tertiary" onclick={() => history.back()}>Go back</button>
 			</div>
 		</div>
-	</section>
+	</div>
 </main>
 
 <Footer {data} />
-
-<style>
-	.error {
-		position: relative;
-		isolation: isolate;
-		overflow: hidden;
-		min-height: 32rem;
-		margin-bottom: -4rem; /* sits on the footer's border */
-	}
-
-	.code {
-		font-family: var(--font-mono);
-		font-size: clamp(5rem, 14vw, 9rem);
-		font-weight: 600;
-		line-height: 1;
-		letter-spacing: -0.06em;
-	}
-</style>
