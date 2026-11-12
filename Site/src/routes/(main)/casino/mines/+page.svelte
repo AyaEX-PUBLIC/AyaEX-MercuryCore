@@ -3,7 +3,8 @@
 	import Head from "$components/Head.svelte"
 	import { minesMultiplier, minesTiles } from "$lib/casinoMath"
 	import BetInput from "../BetInput.svelte"
-	import { casinoApi, celebrate, money, settle, spend } from "../casino.svelte"
+	import CasinoIcon from "../CasinoIcon.svelte"
+	import { casinoApi, celebrate, money, reducedMotion, settle, spend } from "../casino.svelte"
 	import { sfx } from "../sfx.svelte"
 
 	const { data } = $props()
@@ -27,8 +28,6 @@
 	let busy = $state(false)
 	let pending = $state(-1)
 	let error = $state("")
-	let shaking = $state(false)
-	let flash: "win" | "lose" | null = $state(null)
 
 	const active = $derived(round?.status === "active")
 	const over = $derived(round?.status === "won" || round?.status === "lost")
@@ -48,9 +47,13 @@
 		const hidden = Array.from({ length: minesTiles }, (_, i) => i).filter(i => !round?.revealed.includes(i))
 		const from = round.hit ?? 12
 		const distance = (i: number) => Math.hypot((i % 5) - (from % 5), Math.floor(i / 5) - Math.floor(from / 5))
-		hidden.sort((a, b) => distance(a) - distance(b)).forEach((tile, n) => order.set(tile, n))
+		for (const [n, tile] of hidden.sort((a, b) => distance(a) - distance(b)).entries()) order.set(tile, n)
 		return order
 	})
+
+	// the rest of the board turns over in a quick ripple from the last tile
+	const delay = (i: number, state: string) =>
+		state === "gem" || state === "boom" || reducedMotion() ? 0 : (revealOrder.get(i) ?? 0) * 20
 
 	function tileState(i: number) {
 		if (!round) return "covered"
@@ -65,7 +68,6 @@
 	async function start() {
 		if (busy || active) return
 		error = ""
-		flash = null
 		busy = true
 		try {
 			round = { ...(await casinoApi<State>("mines", { bet, mines: mineCount })), status: "active" }
@@ -88,9 +90,6 @@
 			round = res
 			if (res.status === "lost") {
 				sfx.boom()
-				shaking = true
-				flash = "lose"
-				setTimeout(() => (shaking = false), 600)
 				settle(res.balance)
 			} else {
 				sfx.gem(res.revealed.length - 1)
@@ -117,7 +116,6 @@
 
 	function finish(res: State) {
 		round = res
-		flash = "win"
 		sfx.cashOut()
 		celebrate(res.payout ?? 0, res.multiplier)
 		settle(res.balance)
@@ -127,33 +125,28 @@
 <Head name={data.siteName} title="Mines" />
 
 <div class="grid grid-cols-1 lg:grid-cols-[18rem_minmax(0,1fr)] gap-6 items-start">
-	<div class="card bg-darker p-4 flex flex-col gap-4">
+	<div class="panel p-4 flex flex-col gap-4">
 		<BetInput bind:bet disabled={active || busy} />
-		<label class="flex flex-col gap-1">
-			<span class="text-sm grey-text">Mines: <b class="light-text">{mineCount}</b></span>
-			<input type="range" min="1" max="24" bind:value={mineCount} disabled={active || busy} />
-			<span class="text-xs grey-text">First gem pays ×{minesMultiplier(mineCount, 1)}</span>
-		</label>
+		<div class="flex flex-col gap-1">
+			<label for="mine-count" class="text-sm grey-text">
+				Mines: <b class="light-text tnum">{mineCount}</b>
+			</label>
+			<input id="mine-count" type="range" min="1" max="24" bind:value={mineCount} disabled={active || busy} />
+			<span class="text-sm grey-text">The first gem pays {minesMultiplier(mineCount, 1)}×</span>
+		</div>
 
 		{#if active && round}
-			<div class="stats">
+			<dl class="stats">
 				<div>
-					<span class="grey-text text-sm">Multiplier</span>
-					{#key round.multiplier}
-						<b class="bump">×{round.multiplier || 1}</b>
-					{/key}
+					<dt>Multiplier</dt>
+					<dd>{round.multiplier || 1}×</dd>
 				</div>
 				<div>
-					<span class="grey-text text-sm">Next gem</span>
-					<b>×{round.next}</b>
+					<dt>Next gem</dt>
+					<dd>{round.next}×</dd>
 				</div>
-			</div>
-			<button
-				type="button"
-				class="btn btn-primary cashout"
-				class:ready={revealedCount > 0}
-				disabled={busy || !revealedCount}
-				onclick={cashOut}>
+			</dl>
+			<button type="button" class="btn btn-primary" disabled={busy || !revealedCount} onclick={cashOut}>
 				{#if revealedCount}
 					Cash out {data.currencySymbol}{money(Math.floor(round.bet * round.multiplier * 1e6))}
 				{:else}
@@ -167,46 +160,46 @@
 		{/if}
 
 		{#if error}
-			<p class="text-red-500 text-sm">{error}</p>
+			<p class="text-red-400 text-sm">{error}</p>
 		{/if}
 	</div>
 
 	<div class="board-wrap">
-		<div class="board" class:shaking class:locked={!active}>
+		<div class="board" class:locked={!active}>
 			{#each { length: minesTiles } as _, i}
 				{@const state = tileState(i)}
 				<button
 					type="button"
 					class="tile {state}"
 					class:pending={pending === i}
-					class:flipped={state !== "covered"}
-					style="--delay: {state === 'gem' || state === 'boom' ? 0 : (revealOrder.get(i) ?? 0) * 35}ms"
+					style="--delay: {delay(i, state)}ms"
 					aria-label={state === "covered" ? `Tile ${i + 1}` : state.startsWith("gem") ? "Gem" : "Mine"}
 					disabled={!active || state !== "covered"}
 					onclick={() => reveal(i)}>
-					<span class="inner">
-						<span class="face front"></span>
-						<span class="face back">{state.startsWith("gem") ? "💎" : state === "covered" ? "" : "💣"}</span>
-					</span>
-					{#if state === "boom"}
-						<span class="burst" aria-hidden="true"></span>
-						<span class="boom-emoji" aria-hidden="true">💥</span>
+					{#if state.startsWith("gem")}
+						<CasinoIcon name="gem" size="45%" />
+					{:else if state !== "covered"}
+						<CasinoIcon name="bomb" size="45%" />
 					{/if}
 				</button>
 			{/each}
 		</div>
 
-		{#if over && round && flash}
-			<div class="result {flash}" aria-live="polite">
-				{#if flash === "win"}
-					<b>×{round.multiplier}</b>
-					<span>{data.currencySymbol}{money(round.payout ?? 0)}</span>
+		<p class="result" aria-live="polite">
+			{#if over && round}
+				{#if round.status === "won"}
+					<span class="won">You cashed out {data.currencySymbol}{money(round.payout ?? 0)}</span>
+					({round.multiplier}×)
 				{:else}
-					<b>BOOM</b>
-					<span>−{data.currencySymbol}{round.bet}</span>
+					<span class="lost">You hit a mine</span>
+					and lost {data.currencySymbol}{money(round.bet * 1e6)}
 				{/if}
-			</div>
-		{/if}
+			{:else if active}
+				{revealedCount
+					? `${revealedCount} safe ${revealedCount === 1 ? "tile" : "tiles"} so far`
+					: "Pick any tile"}
+			{/if}
+		</p>
 	</div>
 </div>
 
@@ -215,25 +208,20 @@
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		gap: 0.5rem;
-	}
-	.stats div {
-		display: flex;
-		flex-direction: column;
-	}
-	.stats b {
-		font-size: 1.5rem;
-		display: inline-block;
-	}
-	.bump {
-		color: #4ade80;
-		animation: bump 0.4s cubic-bezier(0.2, 1.8, 0.4, 1);
-	}
-	.cashout.ready {
-		animation: glow 1s ease-in-out infinite alternate;
+		margin: 0;
+		& dt {
+			font-size: 0.875rem;
+			color: var(--grey-text);
+		}
+		& dd {
+			margin: 0;
+			font-size: 1.375rem;
+			font-weight: 600;
+			font-variant-numeric: tabular-nums;
+		}
 	}
 
 	.board-wrap {
-		position: relative;
 		max-width: 34rem;
 		width: 100%;
 		margin: 0 auto;
@@ -241,201 +229,75 @@
 	.board {
 		display: grid;
 		grid-template-columns: repeat(5, 1fr);
-		gap: clamp(0.35rem, 1.5vw, 0.7rem);
-		padding: clamp(0.5rem, 2vw, 1rem);
-		border-radius: 1rem;
-		background: linear-gradient(160deg, #10233a, #0a1424);
-		box-shadow: inset 0 0 0 2px #1f3b5c;
-	}
-	.board.shaking {
-		animation: shake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+		gap: clamp(0.375rem, 1.5vw, 0.625rem);
+		padding: clamp(0.5rem, 2vw, 0.875rem);
+		border: 1px solid var(--accent2);
+		border-radius: var(--rounding-lg);
+		background: var(--darker);
 	}
 	.tile {
-		position: relative;
 		aspect-ratio: 1;
-		border: none;
+		display: grid;
+		place-items: center;
 		padding: 0;
-		background: none;
-		perspective: 600px;
+		border: 1px solid var(--accent2);
+		border-radius: var(--rounding);
+		background: var(--accent);
 		cursor: pointer;
-	}
-	.tile:disabled {
-		cursor: default;
-	}
-	.inner {
-		position: absolute;
-		inset: 0;
-		transform-style: preserve-3d;
-		transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) var(--delay);
-	}
-	.flipped .inner {
-		transform: rotateY(180deg);
-	}
-	.face {
-		position: absolute;
-		inset: 0;
-		border-radius: 0.7rem;
-		backface-visibility: hidden;
-		display: grid;
-		place-items: center;
-		font-size: clamp(1.4rem, 6vw, 2.6rem);
-	}
-	.front {
-		background: linear-gradient(160deg, #3b5f86, #23415f);
-		box-shadow:
-			inset 0 -5px 0 #16304a,
-			inset 0 2px 0 rgb(255 255 255 / 0.15);
 		transition:
-			transform 0.15s,
-			filter 0.15s;
+			background-color 0.15s var(--ease) var(--delay),
+			border-color 0.15s var(--ease) var(--delay),
+			opacity 0.15s var(--ease) var(--delay);
+		&:disabled {
+			cursor: default;
+		}
+		&.pending {
+			border-color: var(--accent3);
+			opacity: 0.7;
+		}
+		&.gem,
+		&.gem-dim {
+			color: var(--success);
+			border-color: var(--success-line);
+			background: color-mix(in srgb, var(--success) 12%, var(--darker));
+		}
+		&.mine,
+		&.boom {
+			color: var(--danger);
+			border-color: var(--danger-line);
+			background: color-mix(in srgb, var(--danger) 10%, var(--darker));
+		}
+		&.boom {
+			border-color: var(--danger);
+			background: color-mix(in srgb, var(--danger) 25%, var(--darker));
+		}
+		&.gem-dim,
+		&.mine {
+			opacity: 0.5;
+		}
 	}
-	.board:not(.locked) .tile:not(:disabled):hover .front {
-		transform: translateY(-3px);
-		filter: brightness(1.25);
-	}
-	.pending .front {
-		animation: wobble 0.3s ease-in-out infinite;
-	}
-	.back {
-		transform: rotateY(180deg);
-		background: linear-gradient(160deg, #0f2e1f, #071a11);
-		box-shadow: inset 0 0 0 2px #22c55e66;
-	}
-	.gem .back {
-		animation: gem-pop 0.5s 0.15s cubic-bezier(0.2, 1.8, 0.4, 1) backwards;
-		box-shadow:
-			inset 0 0 0 2px #22c55e,
-			0 0 18px #22c55e88;
-	}
-	.mine .back,
-	.boom .back {
-		background: linear-gradient(160deg, #3d0f17, #1d060a);
-		box-shadow: inset 0 0 0 2px #ef444466;
-	}
-	.boom .back {
-		background: radial-gradient(circle, #ff8a00, #b91c1c 60%, #3d0f17);
-		box-shadow: 0 0 30px #ff4d00;
-	}
-	.gem-dim .back,
-	.mine .back {
-		opacity: 0.45;
-	}
-	.burst {
-		position: absolute;
-		inset: -40%;
-		border-radius: 50%;
-		pointer-events: none;
-		background: radial-gradient(circle, #fff 0%, #ffd23f 20%, #ff4d00 45%, transparent 70%);
-		animation: burst 0.6s ease-out forwards;
-		z-index: 2;
-	}
-	.boom-emoji {
-		position: absolute;
-		inset: 0;
-		display: grid;
-		place-items: center;
-		font-size: clamp(2.5rem, 10vw, 4.5rem);
-		pointer-events: none;
-		z-index: 3;
-		animation: boom 0.8s cubic-bezier(0.2, 1.6, 0.4, 1) forwards;
+	.board:not(.locked) .tile:not(:disabled):hover {
+		border-color: var(--accent3);
+		background: var(--accent2);
 	}
 	.result {
-		position: absolute;
-		left: 50%;
-		top: 50%;
-		transform: translate(-50%, -50%);
-		padding: 1rem 2rem;
-		border-radius: 1rem;
+		min-height: 1.5rem;
+		margin: 1rem 0 0;
 		text-align: center;
-		display: flex;
-		flex-direction: column;
-		pointer-events: none;
-		animation: result 0.5s 0.3s cubic-bezier(0.2, 1.6, 0.4, 1) backwards;
-		backdrop-filter: blur(3px);
-	}
-	.result b {
-		font-size: 2.5rem;
-		line-height: 1.1;
-	}
-	.result.win {
-		background: rgb(6 40 20 / 0.85);
-		color: #4ade80;
-		box-shadow:
-			0 0 0 3px #22c55e,
-			0 0 40px #22c55e88;
-	}
-	.result.lose {
-		background: rgb(50 6 10 / 0.85);
-		color: #f87171;
-		box-shadow:
-			0 0 0 3px #ef4444,
-			0 0 40px #ef444488;
-	}
-	@keyframes gem-pop {
-		from {
-			font-size: 0;
+		color: var(--grey-text);
+		font-variant-numeric: tabular-nums;
+		& .won {
+			color: var(--success);
+			font-weight: 600;
+		}
+		& .lost {
+			color: var(--danger);
+			font-weight: 600;
 		}
 	}
-	@keyframes wobble {
-		50% {
-			transform: scale(0.94) rotate(-3deg);
-		}
-	}
-	@keyframes burst {
-		from {
-			transform: scale(0.2);
-			opacity: 1;
-		}
-		to {
-			transform: scale(1.6);
-			opacity: 0;
-		}
-	}
-	@keyframes boom {
-		0% {
-			transform: scale(0.2);
-		}
-		40% {
-			transform: scale(1.6);
-		}
-		100% {
-			transform: scale(0);
-			opacity: 0;
-		}
-	}
-	@keyframes bump {
-		from {
-			transform: scale(1.6);
-		}
-	}
-	@keyframes glow {
-		to {
-			box-shadow: 0 0 18px 2px #22c55e;
-		}
-	}
-	@keyframes result {
-		from {
-			transform: translate(-50%, -50%) scale(0.3);
-			opacity: 0;
-		}
-	}
-	@keyframes shake {
-		10%,
-		90% {
-			transform: translate(-2px, 1px);
-		}
-		20%,
-		80% {
-			transform: translate(5px, -3px);
-		}
-		30%,
-		50%,
-		70% {
-			transform: translate(-9px, 4px);
-		}
-		40%,
-		60% {
-			transform: translate(9px, -4px);
+	@media (prefers-reduced-motion: reduce) {
+		.tile {
+			transition: none;
 		}
 	}
 </style>

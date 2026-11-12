@@ -2,20 +2,20 @@
 	import Head from "$components/Head.svelte"
 	import { type PlinkoRisk, plinkoRows, plinkoTables } from "$lib/casinoMath"
 	import BetInput from "../BetInput.svelte"
+	import CasinoIcon from "../CasinoIcon.svelte"
 	import { casinoApi, celebrate, money, reducedMotion, settle, spend } from "../casino.svelte"
 	import { sfx } from "../sfx.svelte"
 
 	const { data } = $props()
 
 	type Result = { path: number[]; slot: number; multiplier: number; payout: number; balance: number | null }
-	type Horse = { id: number; x: number; y: number; dir: number; tilt: number }
+	type Horse = { id: number; x: number; y: number; dir: number }
 
 	let bet = $state(10)
 	let risk: PlinkoRisk = $state("medium")
 	let error = $state("")
 	let horses: Horse[] = $state([])
 	let recent: { id: number; multiplier: number; slot: number }[] = $state([])
-	let floats: { id: number; slot: number; text: string; good: boolean }[] = $state([])
 	let landing = $state<number[]>([]) // bucket bounce counters
 	let sending = $state(false)
 
@@ -35,12 +35,13 @@
 	)
 	const bucketX = (slot: number) => cx + (slot - plinkoRows / 2) * gap
 
-	function bucketColour(multiplier: number) {
-		if (multiplier >= 20) return ["#ff2e63", "#ff9fb7"]
-		if (multiplier >= 5) return ["#ff6b35", "#ffc29e"]
-		if (multiplier >= 1.5) return ["#ffb627", "#ffe3a3"]
-		if (multiplier >= 1) return ["#e9d758", "#fff6b8"]
-		return ["#3d5a80", "#a9c3e0"]
+	// buckets go from neutral (loses) to the accent (pays the most)
+	function bucketTier(multiplier: number) {
+		if (multiplier >= 20) return 4
+		if (multiplier >= 5) return 3
+		if (multiplier >= 1.5) return 2
+		if (multiplier >= 1) return 1
+		return 0
 	}
 
 	const pegEls: SVGCircleElement[][] = pegs.map(() => [])
@@ -65,7 +66,7 @@
 			k += res.path[r]
 		}
 		points.push([bucketX(res.slot), bucketY + 6])
-		const horse: Horse = { id, x: cx, y: top - 50, dir: 1, tilt: 0 }
+		const horse: Horse = { id, x: cx, y: top - 50, dir: 1 }
 		horses.push(horse)
 
 		const segment = reducedMotion() ? 60 : 150
@@ -84,8 +85,7 @@
 					h.x = x0 + (x1 - x0) * t
 					// the first drop falls straight in; later hops arc off each peg
 					h.y = i === 0 ? y0 + (y1 - y0) * ease(t) : y0 + (y1 - y0) * t - hop * 4 * t * (1 - t)
-					if (x1 !== x0) h.dir = x1 > x0 ? -1 : 1 // the emoji faces left
-					h.tilt = (x1 - x0) * 0.25 * (1 - t)
+					if (x1 !== x0) h.dir = x1 > x0 ? -1 : 1 // the icon faces left
 				}
 				// landing on each peg row in turn
 				const arrived = Math.min(Math.floor(elapsed / segment), plinkoRows)
@@ -123,10 +123,7 @@
 		await gallop(res)
 
 		landing[res.slot] = (landing[res.slot] ?? 0) + 1
-		const fid = nextId++
-		floats.push({ id: fid, slot: res.slot, text: `${res.multiplier}×`, good: res.multiplier >= 1 })
-		setTimeout(() => (floats = floats.filter(f => f.id !== fid)), 1200)
-		recent = [{ id: fid, multiplier: res.multiplier, slot: res.slot }, ...recent].slice(0, 10)
+		recent = [{ id: nextId++, multiplier: res.multiplier, slot: res.slot }, ...recent].slice(0, 10)
 		if (res.multiplier >= 1) sfx.win()
 		else sfx.lose()
 		celebrate(res.payout, res.multiplier)
@@ -137,15 +134,16 @@
 <Head name={data.siteName} title="Horse plinko" />
 
 <div class="grid grid-cols-1 lg:grid-cols-[18rem_minmax(0,1fr)] gap-6 items-start">
-	<div class="card bg-darker p-4 flex flex-col gap-4">
+	<div class="panel p-4 flex flex-col gap-4">
 		<BetInput bind:bet />
 		<div class="flex flex-col gap-1">
-			<span class="text-sm grey-text">Risk</span>
-			<div class="flex gap-1">
+			<span id="risk-label" class="text-sm grey-text">Risk</span>
+			<div class="flex gap-1" role="group" aria-labelledby="risk-label">
 				{#each risks as level}
 					<button
 						type="button"
-						class="btn btn-sm grow capitalize {risk === level ? 'btn-primary' : 'btn-secondary'}"
+						class="btn btn-sm grow capitalize {risk === level ? 'btn-secondary' : 'btn-tertiary'}"
+						aria-pressed={risk === level}
 						disabled={horses.length > 0}
 						onclick={() => (risk = level)}>
 						{level}
@@ -153,56 +151,45 @@
 				{/each}
 			</div>
 		</div>
-		<button type="button" class="btn btn-primary drop" disabled={sending} onclick={drop}>
-			🐎 Drop a horse
-		</button>
-		<p class="grey-text text-xs">Drop several at once. The risk can be changed once every horse has landed.</p>
+		<button type="button" class="btn btn-primary" disabled={sending} onclick={drop}>Drop a horse</button>
+		<p class="grey-text text-sm">
+			You can drop several at once. The risk can be changed once every horse has landed.
+		</p>
 		{#if error}
-			<p class="text-red-500 text-sm">{error}</p>
+			<p class="text-red-400 text-sm">{error}</p>
 		{/if}
-		{#if recent.length}
-			<div class="flex flex-wrap gap-1">
-				{#each recent as r (r.id)}
-					{@const [bg] = bucketColour(r.multiplier)}
-					<span class="chip" style="--bg: {bg}">{r.multiplier}×</span>
-				{/each}
-			</div>
-		{/if}
+		<div aria-live="polite">
+			{#if recent.length}
+				<span class="text-sm grey-text">Your last horses landed on</span>
+				<div class="flex flex-wrap gap-1 pt-2">
+					{#each recent as r (r.id)}
+						<span class={["badge tnum", { "badge-success": r.multiplier >= 1 }]}>{r.multiplier}×</span>
+					{/each}
+				</div>
+			{/if}
+		</div>
 	</div>
 
 	<div class="board">
-		<svg viewBox="0 0 {width} {height}" role="img" aria-label="Plinko board">
-			<defs>
-				<radialGradient id="peg" cx="35%" cy="35%">
-					<stop offset="0%" stop-color="#fff" />
-					<stop offset="100%" stop-color="#9fb3d1" />
-				</radialGradient>
-			</defs>
+		<svg viewBox="0 0 {width} {height}" role="img" aria-label="Plinko board, {risk} risk">
 			{#each pegs as row, r}
 				{#each row as peg, j}
-					<circle bind:this={pegEls[r][j]} class="peg" cx={peg.x} cy={peg.y} r="5" fill="url(#peg)" />
+					<circle bind:this={pegEls[r][j]} class="peg" cx={peg.x} cy={peg.y} r="3.5" />
 				{/each}
 			{/each}
 
 			{#each table as multiplier, slot}
-				{@const [bg, fg] = bucketColour(multiplier)}
 				{#key landing[slot]}
-					<g class="bucket" class:landed={landing[slot]} style="--bg: {bg}">
-						<rect x={bucketX(slot) - gap / 2 + 2} y={bucketY} width={gap - 4} height="30" rx="6" fill={bg} />
-						<text x={bucketX(slot)} y={bucketY + 19.5} text-anchor="middle" fill={fg} class="bucket-text">
-							{multiplier}×
-						</text>
+					<g class="bucket tier-{bucketTier(multiplier)}" class:landed={landing[slot]}>
+						<rect x={bucketX(slot) - gap / 2 + 2} y={bucketY} width={gap - 4} height="30" rx="5" />
+						<text x={bucketX(slot)} y={bucketY + 19.5} text-anchor="middle">{multiplier}×</text>
 					</g>
 				{/key}
 			{/each}
 
-			{#each floats as f (f.id)}
-				<text class="float" class:good={f.good} x={bucketX(f.slot)} y={bucketY - 8} text-anchor="middle">{f.text}</text>
-			{/each}
-
 			{#each horses as horse (horse.id)}
-				<g transform="translate({horse.x} {horse.y}) rotate({horse.tilt})">
-					<text class="horse" transform="scale({horse.dir} 1)" text-anchor="middle" dominant-baseline="central">🐎</text>
+				<g class="horse" transform="translate({horse.x} {horse.y}) scale({horse.dir} 1) translate(-12 -12)">
+					<CasinoIcon name="horse" size="24" />
 				</g>
 			{/each}
 		</svg>
@@ -211,10 +198,10 @@
 
 <style>
 	.board {
-		border-radius: 1rem;
-		padding: 0.5rem;
-		background: radial-gradient(ellipse at 50% 0%, #1d4d3a, #0b1f18 70%);
-		box-shadow: inset 0 0 0 2px #1f5c45;
+		padding: 0.75rem;
+		border: 1px solid var(--accent2);
+		border-radius: var(--rounding-lg);
+		background: var(--darker);
 	}
 	svg {
 		width: 100%;
@@ -224,77 +211,58 @@
 		overflow: visible;
 	}
 	.peg {
-		transform-box: fill-box;
-		transform-origin: center;
+		fill: var(--accent3);
 	}
 	.peg:global(.hit) {
-		animation: peg 0.35s ease-out;
+		animation: peg 0.3s ease-out;
 	}
 	.bucket {
-		transform-box: fill-box;
-		transform-origin: center top;
-	}
-	.bucket.landed {
-		animation: bucket 0.5s cubic-bezier(0.2, 1.8, 0.4, 1);
-	}
-	.bucket-text {
-		font-size: 11px;
-		font-weight: 800;
+		& rect {
+			fill: var(--accent2);
+			stroke: transparent;
+			stroke-width: 2;
+		}
+		& text {
+			font-size: 12px;
+			font-weight: 600;
+			fill: var(--light-text);
+		}
+		&.tier-0 text {
+			fill: var(--grey-text);
+		}
+		&.tier-1 rect {
+			fill: color-mix(in srgb, var(--primary) 25%, var(--accent2));
+		}
+		&.tier-2 rect {
+			fill: color-mix(in srgb, var(--primary) 45%, var(--accent2));
+		}
+		&.tier-3 rect {
+			fill: color-mix(in srgb, var(--primary) 70%, var(--accent2));
+		}
+		&.tier-4 rect {
+			fill: var(--primary);
+		}
+		&.landed rect {
+			animation: landed 0.6s ease-out;
+		}
 	}
 	.horse {
-		font-size: 28px;
-		filter: drop-shadow(0 3px 2px rgb(0 0 0 / 0.5));
-	}
-	.float {
-		font-size: 18px;
-		font-weight: 900;
-		fill: #a9c3e0;
-		animation: float 1.2s ease-out forwards;
-		paint-order: stroke;
-		stroke: #000;
-		stroke-width: 3px;
-	}
-	.float.good {
-		fill: #ffd23f;
-	}
-	.drop:not(:disabled):active {
-		transform: scale(0.96);
-	}
-	.chip {
-		padding: 0.1rem 0.5rem;
-		border-radius: 999px;
-		font-size: 0.8rem;
-		font-weight: 700;
-		color: #111;
-		background: var(--bg);
-		animation: chip 0.4s cubic-bezier(0.2, 1.8, 0.4, 1);
+		color: var(--primary-text);
 	}
 	@keyframes peg {
-		0% {
-			transform: scale(1.9);
-			fill: #ffd23f;
-			filter: drop-shadow(0 0 6px #ffd23f);
-		}
-	}
-	@keyframes bucket {
-		30% {
-			transform: translateY(8px);
-			filter: brightness(1.6) drop-shadow(0 0 10px var(--bg));
-		}
-	}
-	@keyframes float {
 		from {
-			transform: translateY(0);
-			opacity: 1;
-		}
-		to {
-			transform: translateY(-60px);
-			opacity: 0;
+			fill: var(--primary-text);
 		}
 	}
-	@keyframes chip {
+	@keyframes landed {
 		from {
-			transform: scale(0);
+			stroke: var(--light-text);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.peg:global(.hit),
+		.bucket.landed rect {
+			animation: none;
 		}
 	}
 </style>
