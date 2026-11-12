@@ -31,11 +31,4 @@
 	--warning: #fbbf24;
 	--danger: #f87171;
 	--danger-line: rgb(248 113 113 / 0.4);
-
-	/* Dithered pixel fields, from the background up to the brightest pixels */
-	--pixel-0: #18181a;
-	--pixel-1: #3d1d0b;
-	--pixel-2: #c4511a;
-	--pixel-3: #ff8c3a;
-	--pixel-4: #ffd23f;
 }

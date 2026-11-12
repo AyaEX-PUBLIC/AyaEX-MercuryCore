@@ -12,7 +12,7 @@
 	<div class="ctnr">
 		<div class="max-w-72 py-8">
 			<a href="/" class="brand">
-				<img src="/assets/icon" alt="" class="size-5" />
+				<img src="/assets/icon" alt="" width="20" height="20" loading="lazy" class="size-5" />
 				{data.siteName}
 			</a>
 			{#if data.longTagline || data.tagline}
@@ -77,7 +77,7 @@
 		gap: 0.5rem 2rem;
 		padding: 1.25rem 0 1.5rem;
 		font-size: 0.8125rem;
-		color: var(--dim-text);
+		color: var(--grey-text);
 	}
 
 	.disclaimer {
@@ -96,7 +96,7 @@
 		align-items: center;
 		padding: 0;
 		font: inherit;
-		color: var(--dim-text);
+		color: var(--grey-text);
 		background: none;
 		border: 0;
 		cursor: pointer;

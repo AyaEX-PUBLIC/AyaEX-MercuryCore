@@ -92,7 +92,7 @@
 <header class="site-header">
 	<div class="ctnr bar">
 		<a href="/" class="brand">
-			<img src="/assets/icon" alt="" class="size-6" />
+			<img src="/assets/icon" alt="" width="24" height="24" class="size-6" />
 			<span class="<sm:hidden">{data.siteName}</span>
 		</a>
 

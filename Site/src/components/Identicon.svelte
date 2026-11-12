@@ -25,7 +25,7 @@
 				}
 		return on
 	})
-	let colour = $derived(`var(--pixel-${2 + (hash(name) % 2)})`)
+	let colour = $derived(hash(name) % 2 ? "var(--primary-text)" : "var(--primary)")
 </script>
 
 <svg

@@ -83,11 +83,6 @@
 	--warning: #fbbf24;
 	--danger: #f87171;
 	--danger-line: rgb(248 113 113 / 0.4);
-	--pixel-0: #18181a;
-	--pixel-1: #3d1d0b;
-	--pixel-2: #c4511a;
-	--pixel-3: #ff8c3a;
-	--pixel-4: #ffd23f;
 
 	--font-sans: Geist, ui-sans-serif, system-ui, -apple-system, "Segoe UI",
 		sans-serif;
@@ -170,6 +165,15 @@ a {
 	&:hover:not(.btn) {
 		color: var(--light-text);
 	}
+}
+
+/* the same ring as the buttons' on everything else you can Tab to */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+	outline: 2px solid var(--primary);
+	outline-offset: 2px;
 }
 
 a.light-text:hover,
