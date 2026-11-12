@@ -17,17 +17,6 @@
 	let busy = $state(false)
 	let error = $state("")
 
-	const descriptions: [string, string][] = [
-		[
-			"Reset code",
-			"An administrator can give you a one-time code if you've lost your recovery phrase. It works for 24 hours."
-		],
-		[
-			"New phrase",
-			"You'll make a new recovery phrase. Your old one stops working, and every device you were logged in on is logged out."
-		]
-	]
-
 	async function check(e: SubmitEvent) {
 		e.preventDefault()
 		busy = true
@@ -60,12 +49,12 @@
 	title="Make a new recovery phrase"
 	description="Get back into your {data.siteName} account with a reset code." />
 
-<LoginShell name={data.siteName} tagline={data.tagline} {descriptions}>
+<LoginShell name={data.siteName}>
 	{#if !username}
 		<h2>Enter your reset code</h2>
 		<p>
-			Remembered your phrase?
-			<a href="/login">Log in</a>
+			An administrator gives you this code if you've lost your recovery
+			phrase. It works for 24 hours.
 		</p>
 		<form class="pt-6" onsubmit={check}>
 			<label class="block pb-5">
@@ -83,14 +72,18 @@
 				<p class="text-sm text-red-400 pb-3">{error}</p>
 			{/if}
 			<button class="btn btn-primary w-full" disabled={!ready || busy}>
-				{busy ? "Checking..." : "Continue"}
+				{busy ? "Checking…" : "Continue"}
 			</button>
 		</form>
+		<p class="text-sm grey-text pt-6">
+			Remembered your phrase?
+			<a href="/login">Log in</a>
+		</p>
 	{:else}
 		<h2>Make a new recovery phrase</h2>
 		<p class="pb-4">
-			For <b class="light-text">{username}</b>. Your old phrase stops
-			working once this one is saved.
+			For <b class="light-text">{username}</b>. Once it's saved, your old
+			phrase stops working and you're logged out everywhere else.
 		</p>
 		<PhraseMaker action="Save and log in" {busy} {error} oncomplete={reset} />
 	{/if}
