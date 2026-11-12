@@ -37,10 +37,14 @@
 		...(data.pages.includes("Forum")
 			? [{ name: "Forum", href: "/forum", icon: "fa-messages", also: ["/comment"] }]
 			: []),
-		{ name: "News", href: "/news", icon: "fa-bullhorn" },
+		{ name: "News", href: "/news", icon: "fa-bullhorn" }
+	])
+
+	// ...two more, at the end of the second row (in the phone menu, with the above)
+	const more: Link[] = [
 		{ name: "Rules", href: "/rules", icon: "fa-gavel" },
 		{ name: "Download", href: "/download", icon: "fa-arrow-down" }
-	])
+	]
 
 	// ...and your own stuff
 	let mine: Link[] = $derived(
@@ -73,7 +77,7 @@
 		const path = page.url.pathname
 		let best = ""
 		let length = 0
-		for (const link of [...browse, ...mine])
+		for (const link of [...browse, ...more, ...mine])
 			for (const prefix of [link.href, ...(link.also || [])])
 				if (
 					(path === prefix || path.startsWith(`${prefix}/`)) &&
@@ -193,6 +197,15 @@
 						{link.name}
 					</a>
 				{/each}
+				<span class="divider" aria-hidden="true"></span>
+				{#each more as link}
+					<a
+						href={link.href}
+						aria-current={current === link.href ? "page" : undefined}>
+						<fa class={link.icon}></fa>
+						{link.name}
+					</a>
+				{/each}
 			</div>
 			<Search pages={data.pages} shortcut class="ml-auto max-w-72" />
 		</div>
@@ -202,7 +215,7 @@
 		<Search pages={data.pages} class="pb-4" />
 		<div class="eyebrow pb-2">Browse</div>
 		<div class="grid grid-cols-2 sm:grid-cols-3 tiles">
-			{#each browse as link}
+			{#each [...browse, ...more] as link}
 				<a
 					href={link.href}
 					aria-current={current === link.href ? "page" : undefined}>
@@ -438,6 +451,12 @@
 		}
 		& .links {
 			margin-left: -0.625rem;
+		}
+		& .divider {
+			width: 1px;
+			height: 1rem;
+			margin: 0 0.375rem;
+			background: var(--accent2);
 		}
 		& .links a {
 			font-size: 0.8125rem;
