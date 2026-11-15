@@ -19,7 +19,7 @@ import { encode } from "$lib/urlName"
 export const lockedClientVersion = 2016
 
 /** Places a user may own; administrators have no limit. */
-export const placeLimit = 10
+export const placeLimit = 30
 
 /** Each user's first places are free; each one after costs placeCost. */
 export const freePlaces = 2
