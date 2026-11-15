@@ -1,6 +1,7 @@
 import { error } from "@sveltejs/kit"
 import { type } from "arktype"
 import { authorise } from "$lib/server/auth"
+import { sendReportDiscordWebhook } from "$lib/server/discordModerationWebhook"
 import formError from "$lib/server/formError"
 import ratelimit from "$lib/server/ratelimit"
 import { db, Record, type RecordId } from "$lib/server/surreal"
@@ -67,6 +68,13 @@ actions.default = async ({ locals, request, url }) => {
 		note,
 		reportUrl,
 		category,
+	})
+	void sendReportDiscordWebhook({
+		reporter: user.username,
+		reportee: username,
+		category,
+		note,
+		url: reportUrl,
 	})
 
 	return message(form, "Report sent successfully.")

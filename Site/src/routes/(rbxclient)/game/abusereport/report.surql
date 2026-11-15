@@ -6,5 +6,5 @@ IF array::len($recent) < $maxReports {
 		category: $category,
 		note: $note,
 		url: $url,
-	};
+	} RETURN VALUE true; # so the site knows to tell the staff webhook
 };

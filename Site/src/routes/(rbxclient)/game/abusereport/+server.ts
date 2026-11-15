@@ -1,4 +1,5 @@
 import { requireServerKey } from "$lib/server/assetAuth"
+import { sendReportDiscordWebhook } from "$lib/server/discordModerationWebhook"
 import { userFromEngineId } from "$lib/server/engineUser"
 import oneAtATime from "$lib/server/oneAtATime"
 import { db, Record } from "$lib/server/surreal"
@@ -129,7 +130,8 @@ function attributes(tag: string) {
 
 		let start = eq
 		while (start > i && /\w/.test(tag[start - 1])) start--
-		if (start < eq) out[tag.slice(start, eq)] = xmlText(tag.slice(eq + 2, close))
+		if (start < eq)
+			out[tag.slice(start, eq)] = xmlText(tag.slice(eq + 2, close))
 		i = close + 1
 	}
 	return out
@@ -163,10 +165,11 @@ function parse(xml: string) {
 }
 
 async function placeOwner(place: number) {
-	const [[owner]] = await db.query<(string | undefined)[][]>(
-		"SELECT VALUE record::id(id) FROM $place<-ownsPlace<-user",
-		{ place: Record("place", place) }
-	)
+	const [[owner]] = await db.query<
+		({ id: string; username: string } | undefined)[][]
+	>("SELECT record::id(id) AS id, username FROM $place<-ownsPlace<-user", {
+		place: Record("place", place),
+	})
 	return owner
 }
 
@@ -199,9 +202,9 @@ export async function POST({ request }) {
 
 	// a report on the game is about its owner
 	const reportee = report.abuser
-		? (await userFromEngineId(report.abuser))?.id
+		? await userFromEngineId(report.abuser)
 		: await placeOwner(report.place)
-	if (!reportee || reportee === reporter.id) return ok
+	if (!reportee || reportee.id === reporter.id) return ok
 
 	const description = placeholders.includes(report.description)
 		? ""
@@ -212,21 +215,36 @@ export async function POST({ request }) {
 			m.userId ? `${await name(m.userId)}: ${m.text}` : m.text
 		)
 	)
-	const note = [
+	const summary = [
 		`Reported in game${report.abuser ? "" : " (the game)"}: ${report.reason}`,
 		...(description ? [description] : []),
+	]
+	const note = [
+		...summary,
 		...(chat.length ? ["", "Chat the reporter could see:", ...chat] : []),
 	].join("\n")
+	const category = categories[report.reason] ?? (report.reason || "Other")
+	const url = `/place/${report.place}`
 
-	await oneAtATime(`report:${reporter.id}`, () =>
-		db.query(reportQuery, {
+	const [, saved] = await oneAtATime(`report:${reporter.id}`, () =>
+		db.query<[unknown, true[] | undefined]>(reportQuery, {
 			reporter: Record("user", reporter.id),
-			reportee: Record("user", reportee),
-			category: categories[report.reason] ?? (report.reason || "Other"),
+			reportee: Record("user", reportee.id),
+			category,
 			note,
-			url: `/place/${report.place}`,
+			url,
 			maxReports,
 		})
 	)
+	// not when the player has sent too many reports lately
+	if (saved?.length)
+		void sendReportDiscordWebhook({
+			reporter: reporter.username,
+			reportee: reportee.username,
+			category,
+			note: summary.join("\n"),
+			url,
+			chat,
+		})
 	return ok
 }

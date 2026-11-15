@@ -3,6 +3,7 @@ import {
 	commentEmbed,
 	moderationEmbed,
 	registrationEmbed,
+	reportEmbed,
 	shoutEmbed,
 } from "./discordEmbeds"
 
@@ -127,4 +128,76 @@ test("a registration says how the account got in", () => {
 	expect(e.fields).toEqual([
 		{ name: "Joined with", value: "Open registration", inline: true },
 	])
+})
+
+describe("abuse reports", () => {
+	const report = {
+		reporter: "AyaPlayer",
+		reportee: "Mollomm1",
+		category: "Spam",
+		note: "keeps posting links",
+	}
+
+	test("say who reported whom, and link the reports page", () => {
+		const e = reportEmbed(site, { ...report, url: "/user/Mollomm1" })
+		expect(e.title).toBe("Abuse report")
+		expect(e.url).toBe("https://example.test/admin/reports")
+		expect(e.author?.name).toBe("AyaPlayer")
+		expect(e.description).toBe("keeps posting links")
+		expect(e.fields).toEqual([
+			{
+				name: "Reported",
+				value: "[Mollomm1](https://example.test/user/Mollomm1)",
+				inline: true,
+			},
+			{ name: "Category", value: "Spam", inline: true },
+			{
+				name: "Where",
+				value: "[\\/user\\/Mollomm1](https://example.test/user/Mollomm1)",
+				inline: true,
+			},
+		])
+	})
+
+	test("only link a reported page on this site", () => {
+		for (const url of [
+			"https://evil.test/x",
+			"//evil.test/x",
+			"/\\evil.test",
+			"/\t/evil.test",
+			"javascript:alert(1)",
+		]) {
+			const where = reportEmbed(site, { ...report, url }).fields[2].value
+			expect(where).not.toContain("](")
+		}
+		const where = reportEmbed(site, { ...report, url: "/place/1?a=(b)" })
+			.fields[2].value
+		expect(where).toEndWith("(https://example.test/place/1?a=%28b%29)")
+	})
+
+	test("from a game, show the newest chat that fits", () => {
+		const chat = Array.from(
+			{ length: 50 },
+			(_, i) => `Mollomm1: line ${i} ${"x".repeat(40)}`
+		)
+		const e = reportEmbed(site, { ...report, url: "/place/1", chat })
+		expect(e.title).toBe("Abuse report from a game")
+		const field = e.fields[3]
+		expect(field.name).toBe("Chat the reporter could see")
+		expect(field.value.length).toBeLessThanOrEqual(1024)
+		expect(field.value.split("\n").at(-1)).toStartWith(
+			"Mollomm1\\: line 49 "
+		)
+		expect(field.value).not.toContain("line 0 ")
+	})
+
+	test("from a game with no chat, has no chat field", () => {
+		const e = reportEmbed(site, { ...report, url: "/place/1", chat: [] })
+		expect(e.title).toBe("Abuse report from a game")
+		expect(e.fields.map(f => f.name)).toEqual([
+			"Reported",
+			"Category",
+			"Where",
+		])
+	})
 })

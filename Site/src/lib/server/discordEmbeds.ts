@@ -28,6 +28,7 @@ const colours = {
 	asset: 0x06b6d4,
 	comment: 0x94a3b8,
 	shout: 0xc4511a,
+	report: 0xe11d48,
 }
 
 const profile = (site: Site, username: string) =>
@@ -215,6 +216,65 @@ export function commentEmbed(
 		footer: footer(site),
 	}
 }
+
+export type ReportEvent = {
+	reporter: string
+	reportee: string
+	category: string
+	note?: string
+	/** The reported page, as the reporter gave it */
+	url: string
+	/** In-game reports: the chat the reporter could see, oldest first */
+	chat?: string[]
+}
+
+/**
+ * The reported page as a link if it's a page on this site, else as text.
+ * The reporter chooses it, so the check is the one Admin > Abuse reports
+ * makes (routes/(main)/admin/reports/Report.svelte).
+ */
+function reportedPage(site: Site, url: string) {
+	if (!/^\/(?![/\\])/.test(url) || /\p{Cc}/u.test(url))
+		return discordText(url, 300)
+	const href = new URL(url, site.origin).href.replace(
+		/[()]/g,
+		c => `%${c.charCodeAt(0).toString(16).toUpperCase()}`
+	)
+	return `[${discordText(url, 200)}](${href})`
+}
+
+/** The newest chat lines that fit in one field (1024 characters) */
+function lastLines(lines: string[]) {
+	const shown: string[] = []
+	let length = 0
+	for (const line of lines.toReversed()) {
+		const text = discordText(line, 300)
+		if (length + text.length + 1 > 1024) break
+		shown.unshift(text)
+		length += text.length + 1
+	}
+	return shown.join("\n")
+}
+
+export const reportEmbed = (
+	site: Site,
+	{ reporter, reportee, category, note, url, chat }: ReportEvent
+): Embed => ({
+	color: colours.report,
+	author: author(site, reporter),
+	title: chat ? "Abuse report from a game" : "Abuse report",
+	url: `${site.origin}/admin/reports`,
+	description: note?.trim() ? written(note) : undefined,
+	fields: [
+		{ name: "Reported", value: userLink(site, reportee), inline: true },
+		{ name: "Category", value: discordText(category, 200), inline: true },
+		{ name: "Where", value: reportedPage(site, url), inline: true },
+		...(chat?.length
+			? [{ name: "Chat the reporter could see", value: lastLines(chat) }]
+			: []),
+	],
+	footer: footer(site),
+})
 
 export type ShoutEvent = {
 	username: string

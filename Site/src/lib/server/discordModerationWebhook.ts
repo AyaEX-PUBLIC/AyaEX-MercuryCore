@@ -10,7 +10,9 @@ import {
 	type Embed,
 	type ModerationEvent,
 	moderationEmbed,
+	type ReportEvent,
 	registrationEmbed,
+	reportEmbed,
 	type ShoutEvent,
 	type Site,
 	shoutEmbed,
@@ -144,6 +146,13 @@ export const sendAssetDiscordWebhook = ({
 	...event
 }: AssetEvent & { slug?: string; webhookUrl?: string }) =>
 	post(webhookUrl, "asset", assetEmbed(site(), event))
+
+/**
+ * A new abuse report, from the website or a game (Admin > Abuse reports). Not
+ * awaited by callers: reporting doesn't wait for Discord.
+ */
+export const sendReportDiscordWebhook = (event: ReportEvent) =>
+	post(staffWebhook(), "report", reportEmbed(site(), event))
 
 /** A new comment, forum post or reply. Not awaited by callers: posting doesn't wait for Discord. */
 export const sendCommentDiscordWebhook = (event: CommentEvent) =>
