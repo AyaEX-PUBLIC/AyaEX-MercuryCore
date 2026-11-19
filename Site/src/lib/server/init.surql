@@ -247,11 +247,15 @@ DEFINE TABLE OVERWRITE place SCHEMAFULL TYPE NORMAL;
 	DEFINE FIELD OVERWRITE updated ON place TYPE datetime DEFAULT ALWAYS time::now();
 	# when an administrator featured it on /games; NONE when it isn't
 	DEFINE FIELD OVERWRITE featured ON place TYPE option<datetime>;
+	# sessions a gameserver reported as connected (game/serverpresence)
+	DEFINE FIELD OVERWRITE visits ON place TYPE int DEFAULT ALWAYS 0;
 
 DEFINE TABLE OVERWRITE playing SCHEMAFULL TYPE RELATION FROM user TO place ENFORCED;
 	DEFINE FIELD OVERWRITE id ON playing TYPE string;
 	DEFINE FIELD OVERWRITE ping ON playing TYPE datetime DEFAULT ALWAYS time::now();
 	DEFINE FIELD OVERWRITE valid ON playing TYPE bool DEFAULT true;
+	# the place's visits counted this session (its first report by the gameserver)
+	DEFINE FIELD OVERWRITE visited ON playing TYPE bool DEFAULT ALWAYS false;
 	# the private link the session was opened with (?/join), if the place was
 	# private: join and streaming checks compare it with the current one
 	DEFINE FIELD OVERWRITE privateTicket ON playing TYPE option<string>;

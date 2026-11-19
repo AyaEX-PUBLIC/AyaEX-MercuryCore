@@ -55,6 +55,7 @@ interface Place extends FoundPlace {
 	}[]
 	serverPing: number
 	updated: Date
+	visits: number
 }
 
 const thumbnails = config.Images.DefaultPlaceThumbnails

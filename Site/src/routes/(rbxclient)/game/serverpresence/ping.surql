@@ -1,6 +1,11 @@
 LET $place = (SELECT VALUE id FROM place WHERE serverTicket = $ticket)[0];
 IF $place {
-	UPDATE $place SET serverPing = time::unix();
+	# The first report of a session (one per Play, and a player has one per
+	# place: see the place page's ?/join) is a visit. Counted before the loop,
+	# as the place can only be updated once in this block.
+	LET $visits = count(SELECT 1 FROM $place<-playing
+		WHERE in.username IN $players AND ping > time::now() - 5m AND !visited);
+	UPDATE $place SET serverPing = time::unix(), visits += $visits;
 	# the gameserver reports who is connected: keep each player's current
 	# playing record alive (one that's still recent, so a ping can't bring back
 	# an old visit), traversing from the place rather than the whole table
@@ -9,7 +14,7 @@ IF $place {
 			WHERE in.username = $username AND ping > time::now() - 5m
 			ORDER BY ping DESC LIMIT 1)[0].id;
 		IF $edge {
-			UPDATE $edge SET valid = true, ping = time::now();
+			UPDATE $edge SET valid = true, ping = time::now(), visited = true;
 		};
 	};
 };

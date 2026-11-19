@@ -22,7 +22,7 @@
 	let currentPath = $derived(`/place/${place.id}/${data.slug}`)
 
 	const statistics = $derived([
-		// ["Activity", "0 visits"],
+		["Visits", place.visits.toLocaleString()],
 		["Created", new Date(place.created).toLocaleDateString()],
 		["Updated", new Date(place.updated).toLocaleDateString()],
 		["Server limit", place.maxPlayers],

@@ -9,6 +9,7 @@ SELECT
 	created,
 	updated,
 	maxPlayers,
+	visits,
 	(SELECT username, status
 	FROM $parent<-ownsPlace<-user)[0] AS ownerUser,
 	(SELECT
