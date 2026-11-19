@@ -348,10 +348,6 @@
 				<dd>{stat}</dd>
 			</div>
 		{/each}
-		<div>
-			<dt class="eyebrow">Gear</dt>
-			<dd class="grey-text">Not allowed</dd>
-		</div>
 	</dl>
 
 	<TabNav bind:tabData />
@@ -649,6 +645,12 @@
 		margin-left: 0;
 		& > div {
 			padding: 0.875rem 1rem;
+		}
+		/* two columns under md: an odd last tile takes the whole row */
+		@media (max-width: 767.9px) {
+			& > div:last-child:nth-child(odd) {
+				grid-column: span 2;
+			}
 		}
 		& dd {
 			margin: 0;

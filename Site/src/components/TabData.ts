@@ -13,11 +13,15 @@ export default (
 	tabs: string[],
 	icons?: string[],
 	name = "tab"
-) => ({
-	name,
-	tabs,
-	currentTab: new URL(url).searchParams.get(name || "tab") || tabs[0],
-	url,
-	icons,
-	num: 0,
-})
+) => {
+	// a link to a tab that's gone (like the catalog's old Gear tab) opens the first
+	const requested = new URL(url).searchParams.get(name || "tab")
+	return {
+		name,
+		tabs,
+		currentTab: requested && tabs.includes(requested) ? requested : tabs[0],
+		url,
+		icons,
+		num: 0,
+	}
+}

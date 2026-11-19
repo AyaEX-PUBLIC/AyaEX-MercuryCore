@@ -5,6 +5,8 @@
 	import tabInUrl from "$lib/tabInUrl.svelte"
 	import Assets from "./Assets.svelte"
 
+	// no Gear (19): games don't use it, so it's left out of the catalog;
+	// administrators can still create it (Admin > Create)
 	const tabTypes = Object.freeze({
 		Hats: 8,
 		"T-Shirts": 2,
@@ -14,7 +16,6 @@
 		Faces: 18,
 		Heads: 17,
 		"Body Parts": 27,
-		Gear: 19,
 		Audio: 3
 	} as const)
 
