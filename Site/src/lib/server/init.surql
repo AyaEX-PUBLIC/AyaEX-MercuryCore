@@ -249,6 +249,9 @@ DEFINE TABLE OVERWRITE place SCHEMAFULL TYPE NORMAL;
 	DEFINE FIELD OVERWRITE featured ON place TYPE option<datetime>;
 	# sessions a gameserver reported as connected (game/serverpresence)
 	DEFINE FIELD OVERWRITE visits ON place TYPE int DEFAULT ALWAYS 0;
+# a default only fills a field when the record is written, so the places from
+# before visits were counted start at 0 here (a read of them gave NONE)
+UPDATE place SET visits = 0 WHERE visits = NONE RETURN NONE;
 
 DEFINE TABLE OVERWRITE playing SCHEMAFULL TYPE RELATION FROM user TO place ENFORCED;
 	DEFINE FIELD OVERWRITE id ON playing TYPE string;
