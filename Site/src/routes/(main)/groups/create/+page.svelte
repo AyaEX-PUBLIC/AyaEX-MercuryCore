@@ -32,6 +32,6 @@
 			{formData}
 			name="name"
 			label="Group name"
-			placeholder="This cannot be changed. Choose wisely." />
+			placeholder="3 to 40 characters" />
 	</Form>
 </div>

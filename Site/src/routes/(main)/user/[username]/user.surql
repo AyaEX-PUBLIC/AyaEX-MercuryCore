@@ -44,11 +44,13 @@ SELECT
 	(SELECT 
 		record::id(id) AS id,
 		name,
+		icon,
 		count(<-member) AS memberCount
 	FROM $parent->member->group) AS groups,
 	(SELECT 
 		record::id(id) AS id,
 		name,
+		icon,
 		count(<-member) AS memberCount
 	FROM $parent->ownsGroup->group) AS groupsOwned
 FROM user WHERE username = $username;

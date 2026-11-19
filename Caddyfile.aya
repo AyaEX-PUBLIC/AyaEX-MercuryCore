@@ -103,7 +103,7 @@
 	# Site/src/lib/server/requestLimits.ts.
 	@uploads {
 		method POST PUT PATCH
-		path_regexp upload ^/(?:place/[0-9]+/[^/]+/settings(?:/|$)|studio/api/places/[0-9]+/file$|game/[0-9]+/editsave$|develop/create$|admin/(?:create|news)$)
+		path_regexp upload ^/(?:place/[0-9]+/[^/]+/settings(?:/|$)|studio/api/places/[0-9]+/file$|game/[0-9]+/editsave$|groups/[a-z0-9]+/settings$|develop/create$|admin/(?:create|news)$)
 	}
 	handle @uploads {
 		request_body {

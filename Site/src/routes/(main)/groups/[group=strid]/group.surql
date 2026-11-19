@@ -1,6 +1,8 @@
 SELECT
 	record::id(id) AS id,
 	name,
+	icon,
+	created,
 	joinMode ?? "open" AS joinMode,
 	engineId,
 	(SELECT status, username FROM $parent<-ownsGroup<-user)[0] AS owner,

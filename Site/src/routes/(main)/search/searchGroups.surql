@@ -2,6 +2,7 @@
 SELECT
 	record::id(id) AS id,
 	name,
+	icon,
 	count(<-member) AS memberCount
 FROM group WHERE fn::search(name, $query)
 ORDER BY name COLLATE

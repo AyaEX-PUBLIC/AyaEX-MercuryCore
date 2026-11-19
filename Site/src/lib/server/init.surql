@@ -144,6 +144,8 @@ DEFINE TABLE OVERWRITE group SCHEMAFULL TYPE NORMAL;
 	DEFINE FIELD OVERWRITE joinMode ON group TYPE string DEFAULT "open" ASSERT $value IN ["open", "invite", "closed"];
 	# the group's ID in game (IsInGroup...); hashed from the record ID when not set
 	DEFINE FIELD OVERWRITE engineId ON group TYPE option<int>;
+	# when its icon (data/groupicons/<id>.avif) was uploaded; NONE without one
+	DEFINE FIELD OVERWRITE icon ON group TYPE option<datetime>;
 
 DEFINE TABLE OVERWRITE groupInvite SCHEMAFULL TYPE RELATION FROM group TO user ENFORCED;
 	DEFINE FIELD OVERWRITE id ON groupInvite TYPE string;

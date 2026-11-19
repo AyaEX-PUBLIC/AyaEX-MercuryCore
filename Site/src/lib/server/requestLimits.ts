@@ -18,6 +18,8 @@ const placeSettingsFile = /^\/place\/\d+\/[^/]+\/settings\/file$/
 const studioPlaceFile = /^\/studio\/api\/places\/\d+\/file$/
 // a Team Create edit server saving its place (gzip, from Aya.Server)
 const editServerSave = /^\/game\/\d+\/editsave$/
+// group settings, where an icon is uploaded
+const groupSettings = /^\/groups\/[a-z0-9]+\/settings$/
 
 /** Routes Caddy sends to the upload instance. */
 export function isUploadPath(pathname: string) {
@@ -25,6 +27,7 @@ export function isUploadPath(pathname: string) {
 		placeSettings.test(pathname) ||
 		studioPlaceFile.test(pathname) ||
 		editServerSave.test(pathname) ||
+		groupSettings.test(pathname) ||
 		pathname === "/develop/create" ||
 		pathname === "/admin/create" ||
 		pathname === "/admin/news"
@@ -51,7 +54,8 @@ export function bodyLimitFor(pathname: string) {
 	if (pathname === "/develop/create" || pathname === "/admin/create")
 		return assetUploadLimit
 	if (pathname === "/admin/news") return imageUploadLimit
-	if (placeSettings.test(pathname)) return imageUploadLimit
+	if (placeSettings.test(pathname) || groupSettings.test(pathname))
+		return imageUploadLimit
 	return defaultBodyLimit
 }
 

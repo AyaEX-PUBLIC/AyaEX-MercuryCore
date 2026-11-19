@@ -1,7 +1,7 @@
 <script lang="ts">
-	// Component for a group, used on the groups and search pages.
+	// A group's tile, used on the groups, search and profile pages.
 
-	import Identicon from "$components/Identicon.svelte"
+	import GroupIcon from "$components/GroupIcon.svelte"
 	import fade from "$lib/fade"
 
 	const {
@@ -12,6 +12,7 @@
 		group: {
 			id: string
 			name: string
+			icon?: Date | string | null
 			memberCount: number
 		}
 		num: number
@@ -19,18 +20,15 @@
 	} = $props()
 </script>
 
-<a
-	in:fade={{ num, total }}
-	class="group light-text"
-	href="/groups/{group.id}">
+<a in:fade={{ num, total }} class="group light-text" href="/groups/{group.id}">
 	<div class="mark">
-		<Identicon name={group.name} />
+		<GroupIcon {group} />
 	</div>
 	<div class="info">
 		<span class="name">{group.name}</span>
 		<span class="members">
-			<fa fa-user></fa>
-			{group.memberCount} member{group.memberCount === 1 ? "" : "s"}
+			{group.memberCount.toLocaleString()}
+			member{group.memberCount === 1 ? "" : "s"}
 		</span>
 	</div>
 </a>
@@ -48,16 +46,10 @@
 	}
 
 	.mark {
-		aspect-ratio: 16 / 9;
-		display: grid;
-		place-items: center;
-		padding: 1.25rem;
+		aspect-ratio: 1;
+		overflow: hidden;
 		background: var(--darker);
 		border-bottom: 1px solid var(--accent2);
-		& :global(svg) {
-			height: 100%;
-			width: auto;
-		}
 	}
 
 	.info {
@@ -75,11 +67,7 @@
 
 	.members {
 		font-variant-numeric: tabular-nums;
-		font-size: 0.75rem;
+		font-size: 0.8125rem;
 		color: var(--grey-text);
-		& fa {
-			font-size: 0.6875rem;
-			padding-right: 0.25rem;
-		}
 	}
 </style>
