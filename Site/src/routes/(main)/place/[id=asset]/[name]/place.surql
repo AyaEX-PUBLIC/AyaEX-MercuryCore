@@ -20,5 +20,8 @@ SELECT
 	count(SELECT 1 FROM $parent<-likes) AS likeCount,
 	count(SELECT 1 FROM $parent<-dislikes) AS dislikeCount,
 	$user IN (SELECT * FROM $parent<-likes).in AS likes,
-	$user IN (SELECT * FROM $parent<-dislikes).in AS dislikes
+	$user IN (SELECT * FROM $parent<-dislikes).in AS dislikes,
+	count(SELECT 1 FROM $parent<-favourites) AS favouriteCount,
+	$user IN (SELECT * FROM $parent<-favourites).in AS favourited,
+	featured != NONE AS featured
 FROM $place;

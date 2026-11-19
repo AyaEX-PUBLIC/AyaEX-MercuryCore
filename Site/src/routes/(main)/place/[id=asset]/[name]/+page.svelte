@@ -182,7 +182,33 @@
 						<span class={["dot", { on: online }]}></span>
 						{online ? "Online" : "Offline"}
 					</span>
+					{#if place.featured}
+						<span class="badge">Featured</span>
+					{/if}
 					<span class="ml-auto flex items-center">
+						<form
+							method="post"
+							action="?/favourite"
+							use:enhance={({ formData }) => {
+								const favourite = formData.get("action") === "favourite"
+								place.favourited = favourite
+								place.favouriteCount += favourite ? 1 : -1
+								return () => {}
+							}}>
+							<input
+								type="hidden"
+								name="privateTicket"
+								value={place.privateTicket} />
+							<button
+								name="action"
+								value={place.favourited ? "unfavourite" : "favourite"}
+								aria-label={place.favourited ? "Unfavourite" : "Favourite"}
+								aria-pressed={place.favourited}
+								class={["btn btn-sm btn-quatenary tooltip px-2 favourite", { on: place.favourited }]}>
+								<fa fa-heart></fa>
+								<span>{place.favouriteCount}</span>
+							</button>
+						</form>
 						{#if place.ownerUser?.username === user.username || user.permissionLevel >= 4}
 							<a
 								aria-label="Edit in Studio"
@@ -202,6 +228,26 @@
 							<fa fa-ellipsis-h class="dropdown-ellipsis"></fa>
 							<div class="dropdown-content">
 								<ul>
+									{#if user.permissionLevel >= 5 && !place.privateServer}
+										<li>
+											<form
+												method="post"
+												action="?/feature"
+												use:enhance={() => {
+													place.featured = !place.featured
+													return () => {}
+												}}>
+												<input
+													type="hidden"
+													name="feature"
+													value={place.featured ? "false" : "true"} />
+												<button class="btn">
+													<fa fa-thumbtack></fa>
+													{place.featured ? "Remove from Featured" : "Feature on Games"}
+												</button>
+											</form>
+										</li>
+									{/if}
 									<ReportButton
 										user={place.ownerUser?.username || ""}
 										url="/place/{place.id}/{data.slug}" />
@@ -572,6 +618,17 @@
 			color: var(--success);
 		}
 		&.disliked {
+			color: var(--danger);
+		}
+	}
+
+	.favourite {
+		/* .tooltip makes it inline-block, which put the count under the heart */
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		font-variant-numeric: tabular-nums;
+		&.on {
 			color: var(--danger);
 		}
 	}

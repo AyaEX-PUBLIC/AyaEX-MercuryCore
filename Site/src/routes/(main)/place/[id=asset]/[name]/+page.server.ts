@@ -2,18 +2,27 @@ import fs from "node:fs"
 import { error, fail, redirect } from "@sveltejs/kit"
 import { authorise } from "$lib/server/auth"
 import config from "$lib/server/config"
-import like from "$lib/server/like"
 import formData from "$lib/server/formData"
+import like from "$lib/server/like"
+import oneAtATime from "$lib/server/oneAtATime"
 import {
 	closeGameserver,
 	gameserverActive,
 	startGameserver,
 } from "$lib/server/orbiter"
 import ratelimit from "$lib/server/ratelimit"
-import { BADGE, buyGamePass, GAME_PASS, placeItems, storeItem } from "$lib/server/store"
+import {
+	BADGE,
+	buyGamePass,
+	GAME_PASS,
+	placeItems,
+	storeItem,
+} from "$lib/server/store"
 import { db, findWhere, Record } from "$lib/server/surreal"
 import { couldMatch, encode } from "$lib/urlName"
 import closedQuery from "./closed.surql"
+import favouriteQuery from "./favourite.surql"
+import featureQuery from "./feature.surql"
 import findPlaceQuery from "./findPlace.surql"
 import invalidatePlayingQuery from "./invalidatePlaying.surql"
 import placeQuery from "./place.surql"
@@ -30,6 +39,9 @@ interface Place extends FoundPlace {
 	description: string
 	dislikeCount: number
 	dislikes: boolean
+	favouriteCount: number
+	favourited: boolean
+	featured: boolean
 	id: number
 	likeCount: number
 	likes: boolean
@@ -67,7 +79,8 @@ export async function load({ locals, params, url }) {
 
 	// the private link is the owner's to share: others only get back the one
 	// they came with, and nobody gets it while the place is public
-	if (!isOwner) place.privateTicket = place.privateServer ? privateTicket || "" : ""
+	if (!isOwner)
+		place.privateTicket = place.privateServer ? privateTicket || "" : ""
 
 	// ahh, reminds me of early Mercury 2
 	const slug = encode(place.name)
@@ -217,6 +230,53 @@ actions.like = async ({ locals, params, request }) => {
 	await like(Record("user", user.id), Record("place", id), action)
 }
 
+// Favourites on /games
+actions.favourite = async ({ locals, params, request }) => {
+	const { user } = await authorise(locals)
+	const data = await formData(request)
+	if (data.action !== "favourite" && data.action !== "unfavourite")
+		error(400, "Invalid action")
+
+	const id = +params.id
+	const [[place]] = await db.query<FoundPlace[][]>(findPlaceQuery, {
+		place: Record("place", id),
+	})
+	if (
+		!place ||
+		(user.username !== place.ownerUsername &&
+			place.privateServer &&
+			data.privateTicket !== place.privateTicket)
+	)
+		error(404, "Place not found")
+
+	// a double click would race the check against the unique index
+	await oneAtATime(`favourite:${user.id}`, () =>
+		db.query(favouriteQuery, {
+			user: Record("user", user.id),
+			place: Record("place", id),
+			favourite: data.action === "favourite",
+		})
+	)
+}
+
+// administrators put a game under Featured on /games
+actions.feature = async ({ locals, params, request }) => {
+	const { user } = await authorise(locals, 5)
+	const data = await formData(request)
+
+	const id = +params.id
+	const [[place]] = await db.query<FoundPlace[][]>(findPlaceQuery, {
+		place: Record("place", id),
+	})
+	if (!place) error(404, "Place not found")
+
+	await db.query(featureQuery, {
+		user: Record("user", user.id),
+		place: Record("place", id),
+		feature: data.feature === "true",
+	})
+}
+
 // buy a game pass from the place page (same rules as buying it in game)
 actions.buypass = async ({ fetch: f, locals, params, request }) => {
 	const user = await checkUser(locals)
@@ -236,7 +296,9 @@ actions.buypass = async ({ fetch: f, locals, params, request }) => {
 	)
 		error(404, "Place not found")
 
-	const pass = Number.isSafeInteger(passId) ? await storeItem(passId, GAME_PASS) : undefined
+	const pass = Number.isSafeInteger(passId)
+		? await storeItem(passId, GAME_PASS)
+		: undefined
 	if (!pass || pass.place !== id) error(404, "Game pass not found")
 
 	const result = await buyGamePass(

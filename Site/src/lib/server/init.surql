@@ -212,6 +212,12 @@ DEFINE TABLE OVERWRITE editsPlace SCHEMAFULL TYPE RELATION FROM user TO place EN
 	DEFINE FIELD OVERWRITE created ON editsPlace TYPE datetime DEFAULT ALWAYS time::now();
 	DEFINE INDEX OVERWRITE editsPlaceUnique ON editsPlace FIELDS in, out UNIQUE;
 
+# a game a user favourited from its page (Favourites on /games)
+DEFINE TABLE OVERWRITE favourites SCHEMAFULL TYPE RELATION FROM user TO place ENFORCED;
+	DEFINE FIELD OVERWRITE id ON favourites TYPE string;
+	DEFINE FIELD OVERWRITE created ON favourites TYPE datetime DEFAULT ALWAYS time::now();
+	DEFINE INDEX OVERWRITE favouritesUnique ON favourites FIELDS in, out UNIQUE;
+
 DEFINE TABLE OVERWRITE place SCHEMAFULL TYPE NORMAL;
 	DEFINE FIELD OVERWRITE id ON place TYPE int;
 	DEFINE FIELD OVERWRITE created ON place TYPE datetime DEFAULT ALWAYS time::now();
@@ -239,6 +245,8 @@ DEFINE TABLE OVERWRITE place SCHEMAFULL TYPE NORMAL;
 	# counts the editors' "save now" requests; the edit server saves when it changes
 	DEFINE FIELD OVERWRITE teamCreateSave ON place TYPE int DEFAULT ALWAYS 0;
 	DEFINE FIELD OVERWRITE updated ON place TYPE datetime DEFAULT ALWAYS time::now();
+	# when an administrator featured it on /games; NONE when it isn't
+	DEFINE FIELD OVERWRITE featured ON place TYPE option<datetime>;
 
 DEFINE TABLE OVERWRITE playing SCHEMAFULL TYPE RELATION FROM user TO place ENFORCED;
 	DEFINE FIELD OVERWRITE id ON playing TYPE string;
