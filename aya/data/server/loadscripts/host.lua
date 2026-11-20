@@ -67,6 +67,14 @@ pcall(function() game:GetService("ScriptInformationProvider"):SetAssetUrl(url ..
 -- in-game abuse reports, with the chat the reporter could see (Site route
 -- game/abusereport)
 pcall(function() Players:SetAbuseReportUrl(siteOrigin .. "/game/abusereport") end)
+-- the chat filter (Site route moderation/filtertext): slurs and sexual words
+-- become #s. Only for an Aya.Server that posts to this URL (it has
+-- GetChatFilterUrl); older ones built a broken one and dropped every message.
+pcall(function()
+	if Players.GetChatFilterUrl then
+		Players:SetChatFilterUrl(siteOrigin .. "/moderation/filtertext")
+	end
+end)
 pcall(function() game:GetService("BadgeService"):SetPlaceId(placeId) end)
 -- badges and game passes (Site routes game/badge/* and game/gamepass/haspass)
 pcall(function()

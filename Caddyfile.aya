@@ -234,12 +234,12 @@
 			expression {http.request.uri.query} == ""
 		}
 		rewrite @engineUnfollow /game/social/unfollow
-		# gameservers check and complete developer product receipts with a
-		# form-encoded or text/plain POST and no Origin header, which SvelteKit's
-		# cross-site form check would reject; the routes authenticate them with
-		# the server key instead
-		@receiptComplete path /gametransactions/settransactionstatuscomplete /gametransactions/settransactionstatuscomplete/ /marketplace/validatepurchase /marketplace/validatepurchase/
-		request_header @receiptComplete Content-Type application/octet-stream
+		# gameservers check and complete developer product receipts, and filter
+		# chat, with a form-encoded or text/plain POST and no Origin header, which
+		# SvelteKit's cross-site form check would reject; the routes authenticate
+		# them with the server key instead
+		@gameserverForms path /gametransactions/settransactionstatuscomplete /gametransactions/settransactionstatuscomplete/ /marketplace/validatepurchase /marketplace/validatepurchase/ /moderation/filtertext /moderation/filtertext/
+		request_header @gameserverForms Content-Type application/octet-stream
 		# the WebAssembly Player posts its request bodies as raw bytes, with no
 		# Content-Type, and SvelteKit's node adapter drops a body that has none:
 		# in-game purchases (marketplace/submitpurchase, marketplace/purchase) and
