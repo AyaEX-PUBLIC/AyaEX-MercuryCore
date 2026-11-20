@@ -13,6 +13,10 @@ type Asset = {
 	owner?: { id: string; username: string }
 }
 
+type Place = Omit<Asset, "price" | "type">
+
+const PLACE = 9 // Enum.AssetType.Place
+
 // MarketplaceService:GetProductInfo(assetId): game passes are sold in game;
 // other assets are described but not sold in game (they're in the catalog)
 export async function GET({ locals, request, url }) {
@@ -45,6 +49,35 @@ export async function GET({ locals, request, url }) {
 		FROM $asset WHERE visibility = "Visible"`,
 		{ asset: Record("asset", assetId) }
 	)
+
+	// Places are a table of their own. The Player's loading screen shows the
+	// game's name and "By" its owner from game.PlaceId's product info.
+	if (!asset) {
+		const [[place]] = await db.query<[Place[]]>(
+			`SELECT name, fn::currentContent($this.description) ?? "" AS description,
+				time::unix(created) AS created, time::unix(updated) AS updated,
+				(SELECT record::id(id) AS id, username FROM $parent<-ownsPlace<-user)[0] AS owner
+			FROM $place WHERE !deleted`,
+			{ place: Record("place", assetId) }
+		)
+		if (place)
+			return json(
+				productInfo({
+					assetId,
+					productId: assetId,
+					name: place.name,
+					description: place.description,
+					price: 0,
+					forSale: false,
+					assetTypeId: PLACE,
+					owner: place.owner,
+					created: place.created,
+					updated: place.updated,
+					productType: "User Product",
+				})
+			)
+	}
+
 	return json(
 		productInfo({
 			assetId,
