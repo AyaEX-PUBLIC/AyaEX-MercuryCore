@@ -677,8 +677,14 @@
 </section>
 
 <style>
+	/* one height whatever the channel shows (a topic row or not, a title or
+	   not): the log takes what the other rows leave */
 	.shoutbox {
 		position: relative;
+		height: clamp(31rem, calc(62vh + 9rem), 45rem);
+		& > :not(.log) {
+			flex-shrink: 0;
+		}
 	}
 
 	.live {
@@ -780,7 +786,8 @@
 	}
 
 	.log {
-		height: clamp(22rem, 62vh, 36rem);
+		flex: 1;
+		min-height: 0;
 		padding: 0.75rem 0 0.5rem;
 		overflow-y: auto;
 		overscroll-behavior: contain;

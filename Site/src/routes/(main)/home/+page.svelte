@@ -118,18 +118,20 @@
 									in:fade|global={{ num, total: friends.length }}
 									href="/user/{friend.username}"
 									class="friend light-text">
-									<span class={["ring", friend.status]}>
+									<span class="face">
 										<img
 											src="/api/avatar/{friend.username}"
 											alt=""
 											loading="lazy" />
+										{#if presence[friend.status]}
+											<span
+												class={["status", friend.status]}
+												title={presence[friend.status]}
+												aria-label={presence[friend.status]}>
+											</span>
+										{/if}
 									</span>
 									<span class="name">{friend.username}</span>
-									{#if presence[friend.status]}
-										<span class={["presence", friend.status]}>
-											{presence[friend.status]}
-										</span>
-									{/if}
 								</a>
 							{/each}
 						</div>
@@ -208,9 +210,8 @@
 		}
 	}
 
-	/* a round headshot inside a dotted ring */
-	.me,
-	.ring {
+	/* your round headshot inside a dotted ring */
+	.me {
 		display: block;
 		flex-shrink: 0;
 		aspect-ratio: 1;
@@ -344,35 +345,64 @@
 		}
 	}
 
+	/* friends on one line, scrolling sideways when they don't fit */
 	.friends {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
-		gap: 1.25rem 0.75rem;
+		grid-auto-flow: column;
+		grid-auto-columns: 6.5rem;
+		gap: 0.75rem;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scrollbar-width: thin;
+		/* room for focus rings */
+		padding: 0.125rem;
+		margin: -0.125rem;
 	}
 
 	.friend {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 0.25rem;
+		gap: 0.5rem;
 		min-width: 0;
 		text-align: center;
-		&:hover .ring {
-			border-color: var(--grey-text);
+		&:hover img {
+			opacity: 0.85;
 		}
 		&:hover .name {
 			color: var(--grey-text);
 		}
 	}
 
-	.ring {
-		width: 6rem;
-		margin-bottom: 0.375rem;
+	.face {
+		position: relative;
+		width: 5.5rem;
+		aspect-ratio: 1;
+		& img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			background: var(--accent);
+			border-radius: 999px;
+			transition: opacity 0.15s;
+		}
+	}
+
+	/* in game or online: a small dot on the bottom right */
+	.status {
+		position: absolute;
+		right: 0.25rem;
+		bottom: 0.25rem;
+		width: 0.875rem;
+		height: 0.875rem;
+		border: 2px solid var(--background);
+		border-radius: 999px;
+		box-sizing: content-box;
 		&.Online {
-			border-color: #38bdf8;
+			background: #38bdf8;
 		}
 		&.Playing {
-			border-color: var(--success);
+			background: var(--success);
 		}
 	}
 
@@ -384,16 +414,6 @@
 		font-size: 0.9375rem;
 		font-weight: 500;
 		transition: color 0.15s;
-	}
-
-	.presence {
-		font-size: 0.75rem;
-		&.Online {
-			color: #38bdf8;
-		}
-		&.Playing {
-			color: var(--success);
-		}
 	}
 
 	.games {
