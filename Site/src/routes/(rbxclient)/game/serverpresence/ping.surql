@@ -15,6 +15,15 @@ IF $place {
 			ORDER BY ping DESC LIMIT 1)[0].id;
 		IF $edge {
 			UPDATE $edge SET valid = true, ping = time::now(), visited = true;
+			# their Last played: one record per player and place, updated or
+			# made (INSERT ... ON DUPLICATE KEY can't see this block's variables)
+			LET $player = (SELECT VALUE in FROM ONLY $edge);
+			LET $played = (SELECT VALUE id FROM played WHERE in = $player AND out = $place)[0];
+			IF $played {
+				UPDATE $played SET last = time::now();
+			} ELSE {
+				RELATE $player->played->$place;
+			};
 		};
 	};
 };

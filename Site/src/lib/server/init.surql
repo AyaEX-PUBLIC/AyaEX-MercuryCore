@@ -220,6 +220,14 @@ DEFINE TABLE OVERWRITE favourites SCHEMAFULL TYPE RELATION FROM user TO place EN
 	DEFINE FIELD OVERWRITE created ON favourites TYPE datetime DEFAULT ALWAYS time::now();
 	DEFINE INDEX OVERWRITE favouritesUnique ON favourites FIELDS in, out UNIQUE;
 
+# a game a user played, and when they were last in it (Last played on the home
+# page and /games): kept by the gameservers' presence pings (serverpresence),
+# one record per user and place
+DEFINE TABLE OVERWRITE played SCHEMAFULL TYPE RELATION FROM user TO place ENFORCED;
+	DEFINE FIELD OVERWRITE id ON played TYPE string;
+	DEFINE FIELD OVERWRITE last ON played TYPE datetime DEFAULT ALWAYS time::now();
+	DEFINE INDEX OVERWRITE playedUnique ON played FIELDS in, out UNIQUE;
+
 DEFINE TABLE OVERWRITE place SCHEMAFULL TYPE NORMAL;
 	DEFINE FIELD OVERWRITE id ON place TYPE int;
 	DEFINE FIELD OVERWRITE created ON place TYPE datetime DEFAULT ALWAYS time::now();

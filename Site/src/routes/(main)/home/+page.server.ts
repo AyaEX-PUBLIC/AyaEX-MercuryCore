@@ -28,7 +28,7 @@ const greets: readonly ((u: string) => string)[] = Object.freeze([
 ])
 
 // the rows of games, as on Roblox's home page; each is a list of /games
-const rowKeys: readonly Category[] = ["favourites", "featured", "popular"]
+const rowKeys: readonly Category[] = ["played", "popular"]
 const rowLength = 6
 
 export async function load({ locals, url }) {

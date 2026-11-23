@@ -17,8 +17,17 @@ export const categories = {
 		title: "Favourites",
 		where: "$user IN <-favourites<-user",
 		order: "favourited DESC",
-		// when the user favourited it, newest first
-		select: "(SELECT VALUE created FROM $parent<-favourites WHERE in = $user)[0] AS favourited",
+		// when the user favourited it, newest first (as a number: SurrealDB
+		// 3.0.1 ignores ORDER BY on a datetime from a subquery)
+		select: "time::unix((SELECT VALUE created FROM $parent<-favourites WHERE in = $user)[0]) AS favourited",
+	},
+	played: {
+		title: "Last played",
+		where: "$user IN <-played<-user",
+		order: "lastPlayed DESC",
+		// when the user was last in it (lib/server/init.surql, played), newest
+		// first; a number, as for favourites
+		select: "time::unix((SELECT VALUE last FROM $parent<-played WHERE in = $user)[0]) AS lastPlayed",
 	},
 	liked: {
 		title: "Most liked",

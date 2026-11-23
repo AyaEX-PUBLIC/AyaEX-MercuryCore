@@ -46,7 +46,13 @@
 			{/key}
 		{:else}
 			<div class="empty">
-				<b>{data.sort === "favourites" ? "No favourites yet" : "No games here yet"}</b>
+				<b>
+					{data.sort === "favourites"
+						? "No favourites yet"
+						: data.sort === "played"
+							? "No games played yet"
+							: "No games here yet"}
+				</b>
 			</div>
 		{/if}
 	{:else if anyGames}
