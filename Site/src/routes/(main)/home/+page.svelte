@@ -1,6 +1,6 @@
 <script lang="ts">
-	// The home page, laid out like Roblox's: a greeting, your friends, rows of
-	// games, then the shoutbox (Roblox's feed) beside the news.
+	// The home page: a greeting, then the shoutbox (and news) beside your
+	// friends and rows of games, laid out like Roblox-era revival home pages.
 
 	import Head from "$components/Head.svelte"
 	import Place from "$components/Place.svelte"
@@ -20,6 +20,17 @@
 			(a, b) => statusOrder[a.status] - statusOrder[b.status]
 		)
 	)
+
+	let played = $derived(data.rows.find(row => row.key === "played"))
+	let popular = $derived(data.rows.find(row => row.key === "popular"))
+
+	// the shoutbox's connection, shown by its heading
+	let feedStatus: "connecting" | "live" | "offline" = $state("connecting")
+	const statusLabel = {
+		connecting: "Connecting",
+		live: "Live",
+		offline: "Offline"
+	}
 
 	// UTC, so the server and the browser agree on the day
 	const newsDate = (d: Date) =>
@@ -41,85 +52,137 @@
 		<h1>{data.greet}</h1>
 	</header>
 
-	<section class="row" aria-labelledby="friends-title">
-		<div class="row-head">
-			<h2 id="friends-title">Friends ({friends.length})</h2>
-			<a href="/user/{user.username}/friends">See all</a>
-		</div>
-		{#if friends.length > 0}
-			<div class="strip friends">
-				{#each friends.slice(0, 24) as friend, num (friend.username)}
-					<a
-						in:fade|global={{ num, total: friends.length }}
-						href="/user/{friend.username}"
-						class="friend light-text">
-						<span class={["head", friend.status]}>
-							<img
-								src="/api/avatar/{friend.username}"
-								alt=""
-								loading="lazy" />
+	<div class="cols">
+		<div class="col">
+			<section aria-labelledby="feed-title">
+				<div class="head">
+					<h2 id="feed-title">Shoutbox</h2>
+					{#if data.shoutbox.channels.length > 0}
+						<span
+							class={["live", feedStatus]}
+							title={feedStatus === "live" ? "Messages appear as they're sent" : ""}>
+							<span class="dot"></span>
+							{statusLabel[feedStatus]}
 						</span>
-						<span class="name">{friend.username}</span>
-						{#if presence[friend.status]}
-							<span class={["presence", friend.status]}>
-								{presence[friend.status]}
-							</span>
-						{/if}
-					</a>
-				{/each}
-			</div>
-		{:else}
-			<p class="none">No friends yet</p>
-		{/if}
-	</section>
+					{/if}
+				</div>
+				{#if data.shoutbox.channels.length > 0}
+					{#key data.shoutbox.channel}
+						<Shoutbox
+							{user}
+							initial={data.shoutbox}
+							titled={false}
+							onstatus={status => (feedStatus = status)} />
+					{/key}
+				{:else}
+					<div class="panel box none">No channels yet</div>
+				{/if}
+			</section>
 
-	{#each data.rows as row (row.key)}
-		<section class="row" aria-labelledby="{row.key}-title">
-			<div class="row-head">
-				<h2 id="{row.key}-title">{row.title}</h2>
-				<a href="/games?sort={row.key}">See all</a>
-			</div>
-			<div class="strip games">
-				{#each row.places as place, num (place.id)}
-					<div class="card">
-						<Place {place} {num} total={row.places.length} />
+			{#if data.news.length > 0}
+				<section aria-labelledby="news-title">
+					<div class="head">
+						<h2 id="news-title">News</h2>
+						<a href="/news" class="btn btn-sm btn-primary">See all</a>
 					</div>
-				{/each}
-			</div>
-		</section>
-	{/each}
+					<div class="panel overflow-clip">
+						{#each data.news as post, num (post.id)}
+							<a
+								in:fade|global={{ num, total: data.news.length }}
+								href="/news/{post.id}/{encode(post.title)}"
+								class="post light-text">
+								<span class="title">{post.title}</span>
+								<span class="date">{newsDate(post.published)}</span>
+							</a>
+						{/each}
+					</div>
+				</section>
+			{/if}
+		</div>
 
-	<div class={["bottom", { "with-news": data.news.length > 0 }]}>
-		{#if data.shoutbox.channels.length > 0}
-			{#key data.shoutbox.channel}
-				<Shoutbox {user} initial={data.shoutbox} />
-			{/key}
-		{:else}
-			<section class="panel min-w-0">
-				<div class="panel-head"><span>Shoutbox</span></div>
-				<div class="empty m-4">
-					<b>No channels yet</b>
-				</div>
-			</section>
-		{/if}
-
-		{#if data.news.length > 0}
-			<section class="panel overflow-clip self-start">
-				<div class="panel-head">
-					<span>News</span>
-					<a href="/news">See all</a>
-				</div>
-				{#each data.news as post, num (post.id)}
+		<div class="col side">
+			<section aria-labelledby="friends-title">
+				<div class="head">
+					<h2 id="friends-title">Friends ({friends.length})</h2>
 					<a
-						in:fade|global={{ num, total: data.news.length }}
-						href="/news/{post.id}/{encode(post.title)}"
-						class="post light-text">
-						<span class="title">{post.title}</span>
-						<span class="date">{newsDate(post.published)}</span>
+						href="/user/{user.username}/friends"
+						class="btn btn-sm btn-primary">
+						See all
 					</a>
-				{/each}
+				</div>
+				<div class="panel box">
+					{#if friends.length > 0}
+						<div class="friends">
+							{#each friends.slice(0, 12) as friend, num (friend.username)}
+								<a
+									in:fade|global={{ num, total: friends.length }}
+									href="/user/{friend.username}"
+									class="friend light-text">
+									<span class={["ring", friend.status]}>
+										<img
+											src="/api/avatar/{friend.username}"
+											alt=""
+											loading="lazy" />
+									</span>
+									<span class="name">{friend.username}</span>
+									{#if presence[friend.status]}
+										<span class={["presence", friend.status]}>
+											{presence[friend.status]}
+										</span>
+									{/if}
+								</a>
+							{/each}
+						</div>
+					{:else}
+						<p class="none">No friends yet</p>
+					{/if}
+				</div>
 			</section>
-		{/if}
+
+			<section aria-labelledby="played-title">
+				<div class="head">
+					<h2 id="played-title">Last played</h2>
+					<a href="/games?sort=played" class="btn btn-sm btn-primary">
+						See all
+					</a>
+				</div>
+				{#if played}
+					<div class="games">
+						{#each played.places as place, num (place.id)}
+							<div class="card">
+								<Place {place} {num} total={played.places.length} />
+							</div>
+						{/each}
+					</div>
+				{:else}
+					<div class="panel box empty-row">
+						<p class="none">Your recently played games will show up here.</p>
+						<a href="/games" class="browse">
+							Browse games
+							<fa fa-arrow-right></fa>
+						</a>
+					</div>
+				{/if}
+			</section>
+
+			{#if popular}
+				<section aria-labelledby="popular-title">
+					<div class="head">
+						<h2 id="popular-title">Popular</h2>
+						<a href="/games?sort=popular" class="btn btn-sm btn-primary">
+							See all
+						</a>
+					</div>
+					<div class="games">
+						{#each popular.places as place, num (place.id)}
+							<div class="card">
+								<Place {place} {num} total={popular.places.length} />
+							</div>
+						{/each}
+					</div>
+				</section>
+			{/if}
+		</div>
 	</div>
 </div>
 
@@ -127,12 +190,12 @@
 	.hello {
 		display: flex;
 		align-items: center;
-		gap: 1.5rem;
-		margin-bottom: 2.5rem;
+		gap: 1.75rem;
+		margin-bottom: 3rem;
 		& h1 {
 			min-width: 0;
-			font-size: 2.25rem;
-			font-weight: 700;
+			font-size: 2.75rem;
+			font-weight: 600;
 			line-height: 1.15;
 			overflow-wrap: anywhere;
 		}
@@ -140,83 +203,209 @@
 			gap: 1rem;
 			margin-bottom: 2rem;
 			& h1 {
-				font-size: 1.625rem;
+				font-size: 1.75rem;
 			}
 		}
 	}
 
-	.me {
+	/* a round headshot inside a dotted ring */
+	.me,
+	.ring {
+		display: block;
 		flex-shrink: 0;
-		width: 7rem;
 		aspect-ratio: 1;
-		overflow: hidden;
-		background: var(--accent);
-		border: 1px solid var(--accent2);
+		padding: 0.3125rem;
+		border: 2px dotted var(--accent3);
 		border-radius: 999px;
 		transition: border-color 0.15s;
-		&:hover {
-			border-color: var(--accent3);
-		}
 		& img {
 			width: 100%;
 			height: 100%;
 			object-fit: cover;
+			background: var(--accent);
+			border-radius: 999px;
+		}
+	}
+
+	.me {
+		width: 11rem;
+		&:hover {
+			border-color: var(--primary);
 		}
 		@media (max-width: 639.9px) {
-			width: 4.5rem;
+			width: 5.5rem;
+			padding: 0.1875rem;
 		}
 	}
 
-	.row + .row {
-		margin-top: 2.5rem;
+	/* the shoutbox (and news) beside friends and games */
+	.cols {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 2.5rem;
+		align-items: start;
+		@media (min-width: 1024px) {
+			grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+			column-gap: 2rem;
+		}
 	}
 
-	.row-head {
+	.col {
 		display: flex;
-		align-items: baseline;
+		flex-direction: column;
+		gap: 2.5rem;
+		min-width: 0;
+	}
+
+	/* on narrow screens friends and games come first, the long shoutbox after */
+	.side {
+		@media (max-width: 1023.9px) {
+			order: -1;
+		}
+	}
+
+	.head {
+		display: flex;
+		align-items: center;
 		justify-content: space-between;
 		gap: 1rem;
+		min-height: 2.25rem;
 		margin-bottom: 1rem;
 		& h2 {
-			font-size: 1.375rem;
-			font-weight: 600;
+			font-size: 1.75rem;
+			font-weight: 500;
+			line-height: 1.2;
 		}
-		& a {
+		& .btn {
 			flex-shrink: 0;
-			font-size: 0.9375rem;
-			color: var(--grey-text);
-			transition: color 0.15s;
-			&:hover {
-				color: var(--light-text);
-			}
 		}
+	}
+
+	.live {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		font-size: 0.875rem;
+		color: var(--grey-text);
+		& .dot {
+			width: 0.4375rem;
+			height: 0.4375rem;
+			background: var(--warning);
+		}
+		&.live .dot {
+			background: var(--success);
+			box-shadow: 0 0 0 3px var(--success-line);
+		}
+		&.offline .dot {
+			background: var(--danger);
+		}
+	}
+
+	.box {
+		padding: 1.25rem 1.5rem;
 	}
 
 	.none {
+		margin: 0;
+		padding: 0;
 		font-size: 0.9375rem;
 		color: var(--grey-text);
 	}
 
-	/* a row that scrolls sideways when it doesn't fit, as on Roblox */
-	.strip {
-		display: grid;
-		grid-auto-flow: column;
-		gap: 1rem;
-		overflow-x: auto;
-		overscroll-behavior-x: contain;
-		scroll-snap-type: x proximity;
-		scrollbar-width: thin;
-		/* room for the hover lift and focus rings */
-		padding: 0.25rem 0.125rem 0.5rem;
-		margin: -0.25rem -0.125rem -0.5rem;
+	/* message left, link right (.panel stacks its children otherwise) */
+	.empty-row {
+		display: flex;
+		flex-direction: row;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem 1.5rem;
+		padding-block: 1.75rem;
+		/* (the site's paragraphs have a bottom padding) */
 		& > * {
-			scroll-snap-align: start;
+			margin: 0;
+			padding: 0;
+			line-height: 1.5;
 		}
 	}
 
-	/* six cards to a row, whatever the row holds, and at least 10rem each */
+	.browse {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		font-size: 0.9375rem;
+		font-weight: 500;
+		color: var(--primary-text, var(--primary));
+		&:hover {
+			text-decoration: underline;
+		}
+		& fa {
+			font-size: 0.75rem;
+		}
+	}
+
+	.friends {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+		gap: 1.25rem 0.75rem;
+	}
+
+	.friend {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.25rem;
+		min-width: 0;
+		text-align: center;
+		&:hover .ring {
+			border-color: var(--grey-text);
+		}
+		&:hover .name {
+			color: var(--grey-text);
+		}
+	}
+
+	.ring {
+		width: 6rem;
+		margin-bottom: 0.375rem;
+		&.Online {
+			border-color: #38bdf8;
+		}
+		&.Playing {
+			border-color: var(--success);
+		}
+	}
+
+	.name {
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-size: 0.9375rem;
+		font-weight: 500;
+		transition: color 0.15s;
+	}
+
+	.presence {
+		font-size: 0.75rem;
+		&.Online {
+			color: #38bdf8;
+		}
+		&.Playing {
+			color: var(--success);
+		}
+	}
+
 	.games {
-		grid-auto-columns: max(10rem, calc((100% - 5rem) / 6));
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+		gap: 1rem;
+		/* two to a row on phones (one 10rem column doesn't leave room for two
+		   on a 360px screen, and a single column makes huge cards) */
+		@media (max-width: 639.9px) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 0.75rem;
+		}
 	}
 
 	.card {
@@ -240,83 +429,9 @@
 		}
 	}
 
-	.friends {
-		grid-auto-columns: 6.5rem;
-	}
-
-	.friend {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 0.25rem;
-		min-width: 0;
-		text-align: center;
-		&:hover .head {
-			border-color: var(--accent3);
-		}
-		&:hover .name {
-			color: var(--grey-text);
-		}
-	}
-
-	.head {
-		width: 5.5rem;
-		aspect-ratio: 1;
-		margin-bottom: 0.375rem;
-		overflow: hidden;
-		background: var(--accent);
-		border: 2px solid var(--accent2);
-		border-radius: 999px;
-		transition: border-color 0.15s;
-		&.Online {
-			border-color: #38bdf8;
-		}
-		&.Playing {
-			border-color: var(--success);
-		}
-		& img {
-			width: 100%;
-			height: 100%;
-			object-fit: cover;
-		}
-	}
-
-	.name {
-		max-width: 100%;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		font-size: 0.875rem;
-		font-weight: 500;
-		transition: color 0.15s;
-	}
-
-	.presence {
-		font-size: 0.75rem;
-		&.Online {
-			color: #38bdf8;
-		}
-		&.Playing {
-			color: var(--success);
-		}
-	}
-
 	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
 		.card:hover {
 			translate: 0 -2px;
-		}
-	}
-
-	.bottom {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 1.5rem;
-		align-items: start;
-		margin-top: 3rem;
-		@media (min-width: 1024px) {
-			&.with-news {
-				grid-template-columns: minmax(0, 1fr) 20rem;
-			}
 		}
 	}
 
@@ -324,7 +439,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.25rem;
-		padding: 0.875rem 1rem;
+		padding: 0.875rem 1.25rem;
 		outline-offset: -2px;
 		transition: background-color 0.15s;
 		&:hover {

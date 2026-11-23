@@ -26,7 +26,9 @@
 
 	const {
 		user,
-		initial
+		initial,
+		titled = true,
+		onstatus
 	}: {
 		user: { username: string; permissionLevel: number }
 		initial: {
@@ -36,6 +38,10 @@
 			cursor: string
 			pageSize: number
 		}
+		// false: no "Shoutbox" head; the page titles it, and shows the live
+		// status from onstatus
+		titled?: boolean
+		onstatus?: (status: "connecting" | "live" | "offline") => void
 	} = $props()
 
 	// the page keys this component by channel, so only the first props matter
@@ -59,6 +65,7 @@
 	let unread: { [channel: string]: { count: number; mention: boolean } } =
 		$state({})
 	let status: "connecting" | "live" | "offline" = $state("connecting")
+	$effect(() => onstatus?.(status))
 	let mounted = $state(false)
 	let loading = $state(false)
 	let loadError = $state("")
@@ -527,13 +534,15 @@
 </script>
 
 <section class="panel shoutbox" aria-label="Shoutbox">
-	<div class="panel-head">
-		<span>Shoutbox</span>
-		<span class={["live", status]} title={status === "live" ? "Messages appear as they're sent" : ""}>
-			<span class="dot"></span>
-			{status === "live" ? "Live" : status === "connecting" ? "Connecting" : "Offline"}
-		</span>
-	</div>
+	{#if titled}
+		<div class="panel-head">
+			<span>Shoutbox</span>
+			<span class={["live", status]} title={status === "live" ? "Messages appear as they're sent" : ""}>
+				<span class="dot"></span>
+				{status === "live" ? "Live" : status === "connecting" ? "Connecting" : "Offline"}
+			</span>
+		</div>
+	{/if}
 
 	{#if channels.length > 1}
 		<div class="channels" role="tablist" aria-label="Channels">

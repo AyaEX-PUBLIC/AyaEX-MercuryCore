@@ -27,9 +27,9 @@ const greets: readonly ((u: string) => string)[] = Object.freeze([
 	u => `Hello, ${u}!`,
 ])
 
-// the rows of games, as on Roblox's home page; each is a list of /games
+// the rows of games beside the shoutbox; each is the start of a /games list
 const rowKeys: readonly Category[] = ["played", "popular"]
-const rowLength = 6
+const rowLength = 4
 
 export async function load({ locals, url }) {
 	const { user } = await authorise(locals)
