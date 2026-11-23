@@ -17,7 +17,10 @@ export async function load({ fetch: f, locals, request }) {
 	const { user } = locals
 	// No authorise() function call, as we don't want to redirect to login page if not logged in
 
-	const [banners] = await db.query<Banner[][]>(bannersQuery)
+	// signed-in users see the site's banners, logged-out visitors the public ones
+	const [banners] = await db.query<Banner[][]>(bannersQuery, {
+		public: !user,
+	})
 	// shown in the top bar; null if logged out or the Economy service is down
 	const balance = user ? await getBalance(f, user.id) : undefined
 	// the newest unread ones pop up on every page, and the bell counts them all

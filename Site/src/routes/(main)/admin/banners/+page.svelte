@@ -2,10 +2,10 @@
 	import { enhance } from "$app/forms"
 	import { invalidate } from "$app/navigation"
 	import { page } from "$app/state"
+	import Breadcrumbs from "$components/Breadcrumbs.svelte"
 	import Form from "$components/forms/Form.svelte"
 	import Input from "$components/forms/Input.svelte"
 	import Textarea from "$components/forms/Textarea.svelte"
-	import Breadcrumbs from "$components/Breadcrumbs.svelte"
 	import Head from "$components/Head.svelte"
 	import SidebarShell from "$components/SidebarShell.svelte"
 	import Tab from "$components/Tab.svelte"
@@ -58,6 +58,11 @@
 				name="bannerTextLight"
 				label="Light text"
 				type="checkbox" />
+			<Input
+				{formData}
+				name="bannerPublic"
+				label="Public pages (landing and sign-in) instead"
+				type="checkbox" />
 		</Form>
 	</Tab>
 
@@ -67,6 +72,7 @@
 				<tr>
 					<th scope="col">Options</th>
 					<th scope="col">Active</th>
+					<th scope="col">Shown to</th>
 					<th scope="col">Body</th>
 					<th scope="col">Color</th>
 					<th scope="col">Text color</th>
@@ -107,6 +113,7 @@
 							</form>
 						</td>
 						<td>{banner.active ? "Yes" : "No"}</td>
+						<td>{banner.public ? "Public pages" : "Signed-in users"}</td>
 						<td>
 							<button
 								type="button"

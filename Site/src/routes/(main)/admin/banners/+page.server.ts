@@ -17,6 +17,7 @@ const schema = type({
 	bannerText: "(string <= 100) | undefined",
 	bannerColour: "string | undefined",
 	bannerTextLight: "boolean | undefined",
+	bannerPublic: "boolean | undefined",
 	bannerBody: "string | undefined",
 })
 
@@ -27,6 +28,7 @@ type BannerType = {
 	bgColour: string
 	body: string
 	creator: BasicUser
+	public?: boolean
 	textLight: boolean
 }
 
@@ -37,8 +39,11 @@ export async function load({ locals }) {
 	return { banners, form: await superValidate(arktype(schema)) }
 }
 
-async function bannerActiveCount() {
-	const [banners] = await db.query<number[]>(activeCountQuery)
+// up to 3 active banners for each audience (signed in, logged out)
+async function bannerActiveCount(isPublic: boolean) {
+	const [banners] = await db.query<number[]>(activeCountQuery, {
+		public: isPublic,
+	})
 	return banners
 }
 
@@ -57,8 +62,14 @@ const showHide = (action: string) => async (e: RequestEvent) => {
 	if (!id) return errMessage(form, "Missing fields")
 
 	const active = action === "show"
-	if (active && (await bannerActiveCount()) >= 3)
-		return errMessage(form, "Too many active banners")
+	if (active) {
+		const [isPublic] = await db.query<boolean[]>(
+			"(SELECT VALUE public ?? false FROM ONLY $banner)",
+			{ banner: Record("banner", id) }
+		)
+		if ((await bannerActiveCount(!!isPublic)) >= 3)
+			return errMessage(form, "Too many active banners")
+	}
 
 	await db.update(Record("banner", id)).merge({ active })
 }
@@ -68,9 +79,10 @@ actions.create = async e => {
 	const { user, form, error } = await getData(e)
 	if (error) return error
 
-	const { bannerText, bannerColour, bannerTextLight } = form.data
+	const { bannerText, bannerColour, bannerTextLight, bannerPublic } =
+		form.data
 	if (!bannerText || !bannerColour) return errMessage(form, "Missing fields")
-	if ((await bannerActiveCount()) >= 3)
+	if ((await bannerActiveCount(!!bannerPublic)) >= 3)
 		return errMessage(form, "Too many active banners")
 
 	const limit = ratelimit(form, "createBanner", user.id, 30)
@@ -81,6 +93,7 @@ actions.create = async e => {
 		body: bannerText,
 		bgColour: bannerColour,
 		textLight: !!bannerTextLight,
+		public: !!bannerPublic,
 		creator: Record("user", user.id),
 	})
 

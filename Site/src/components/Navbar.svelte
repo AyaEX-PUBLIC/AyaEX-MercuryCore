@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { slide } from "svelte/transition"
 	import { enhance } from "$app/forms"
 	import { afterNavigate } from "$app/navigation"
 	import { page } from "$app/state"
+	import Banners from "$components/Banners.svelte"
 	import Search from "$components/Search.svelte"
 	import User from "$components/User.svelte"
 
@@ -244,18 +244,9 @@
 	</nav>
 {/if}
 
-{#if data.banners && user}
-	{#each data.banners as banner (banner.id)}
-		<div
-			transition:slide
-			class="banner"
-			role="alert"
-			style="background: {banner.bgColour}">
-			<p class={banner.textLight ? "text-white" : "text-black"}>
-				{banner.body}
-			</p>
-		</div>
-	{/each}
+{#if data.banners}
+	<!-- the site's banners when signed in, the public ones when not -->
+	<Banners banners={data.banners} />
 {/if}
 
 <style>
@@ -501,12 +492,4 @@
 		}
 	}
 
-	.banner {
-		padding: 0.4rem 1rem;
-		text-align: center;
-		font-size: 0.875rem;
-		& p {
-			padding: 0;
-		}
-	}
 </style>

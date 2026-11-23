@@ -77,7 +77,19 @@ DEFINE TABLE OVERWRITE banner SCHEMAFULL TYPE NORMAL;
 	DEFINE FIELD OVERWRITE created ON banner TYPE datetime DEFAULT ALWAYS time::now();
 	DEFINE FIELD OVERWRITE creator ON banner TYPE record<user>;
 	DEFINE FIELD OVERWRITE deleted ON banner TYPE bool;
+	# shown to logged-out visitors (the landing and sign-in pages) instead of to
+	# signed-in users; banners made before this have none, and count as false
+	DEFINE FIELD OVERWRITE public ON banner TYPE bool DEFAULT ALWAYS false;
 	DEFINE FIELD OVERWRITE textLight ON banner TYPE bool;
+
+# a short admin notice in "Latest news" beside the sign-in forms (Admin > Notices)
+DEFINE TABLE OVERWRITE notice SCHEMAFULL TYPE NORMAL;
+	DEFINE FIELD OVERWRITE id ON notice TYPE string;
+	DEFINE FIELD OVERWRITE active ON notice TYPE bool DEFAULT ALWAYS true;
+	DEFINE FIELD OVERWRITE body ON notice TYPE string DEFAULT ALWAYS "";
+	DEFINE FIELD OVERWRITE created ON notice TYPE datetime DEFAULT ALWAYS time::now();
+	DEFINE FIELD OVERWRITE creator ON notice TYPE record<user>;
+	DEFINE FIELD OVERWRITE title ON notice TYPE string;
 
 DEFINE TABLE OVERWRITE comment SCHEMAFULL TYPE NORMAL;
 	DEFINE FIELD OVERWRITE id ON comment TYPE string;
