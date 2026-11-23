@@ -152,12 +152,27 @@ deploy/public-release.sh --release 2026.11.0   # what that VPS release has, tagg
 ```
 
 It writes `AyaEX-Web-<tag>.tar.gz`, `AyaEX-Server-linux-x64-<tag>.tar.gz`,
-`AyaEX-WiiU-<tag>.wuhb`, `AyaEX-Switch-<tag>.nro`, `SHA256SUMS` and
-`BUILD.txt` to `../ayaex-public-releases/<tag>` (`PUBLIC_RELEASES`), and uploads
-nothing. Both archives unpack into an `aya-dev/` folder laid out like the
-client's build tree. The server archive has the same files as a VPS release.
-The web archive has the files the stable channel serves, without
-`Aya.App.js.symbols`.
+`AyaEX-Server-linux-arm64-<tag>.tar.gz`, `AyaEX-WiiU-<tag>.wuhb`,
+`AyaEX-Switch-<tag>.nro`, `SHA256SUMS` and `BUILD.txt` to
+`../ayaex-public-releases/<tag>` (`PUBLIC_RELEASES`), and uploads nothing. The
+archives unpack into an `aya-dev/` folder laid out like the client's build
+tree. The x64 server archive has the same files as a VPS release. The web
+archive has the files the stable channel serves, without `Aya.App.js.symbols`.
+
+The arm64 server archive (`aya-dev/build/arm64-linux-rel/bin`) has the arm64
+`Aya.Server` and FMOD with the x64 archive's data files. Build it in aya-dev
+before a release, after the x64 server:
+
+```bash
+cd ../aya-dev && AYA_BUILD_JOBS=2 ./build_server_arm64.sh
+```
+
+It cross-compiles in Docker (`tools/arm64/Dockerfile`), so it needs only
+Docker beside aya-dev's usual vcpkg checkout. `deploy/release.sh` keeps the
+arm64 server too, but
+`deploy/deploy.sh` doesn't send it to the VPS. A build or release without one
+publishes without the arm64 archive, and the script says so; so does a note
+when the arm64 build is older than the x64 one.
 
 To publish, after a secret scan of what's new since the last time:
 

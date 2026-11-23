@@ -13,8 +13,9 @@
 #   version, and pushes the tags
 # - copies what isn't in git into RELEASES/<version> (RELEASES in
 #   deploy/vps.env, ../mercury-releases by default): the engine build
-#   (Aya.Server and its files, the WebAssembly build, client resources, assets,
-#   the console clients in data/downloads), this machine's settings
+#   (Aya.Server and its files, the arm64 Aya.Server when there's one for the
+#   public release, the WebAssembly build, client resources, assets, the
+#   console clients in data/downloads), this machine's settings
 #   (mercury.core.ts and the .env files) and the gameserver image. Files an
 #   earlier release already has are hard links to it, so a release only takes
 #   the space of what changed.
@@ -106,6 +107,14 @@ bin="$AYA/./build/x64-linux-rel/bin"
 rsync -aR "${link[@]}" "$bin/Aya.Server" "$bin/libfmod.so" "$bin/libfmod.so.13" "$bin/ClientSettings.json" \
 	"$bin/shaders" "$bin/platform" "$AYA/./client/resources" "$AYA/./build/wasm-app-rel/bin" "$AYA/./assets" \
 	"$tmp/aya-dev/"
+# the arm64 Aya.Server (aya-dev build_server_arm64.sh), for the public release's
+# arm64 archive only: deploy/deploy.sh doesn't send it to the VPS
+armbin="$AYA/./build/arm64-linux-rel/bin"
+if [[ -f "$armbin/Aya.Server" ]]; then
+	rsync -aR "${link[@]}" "$armbin/Aya.Server" "$armbin/libfmod.so" "$armbin/libfmod.so.13" "$tmp/aya-dev/"
+else
+	echo "note: no arm64 Aya.Server in aya-dev build/arm64-linux-rel: the release goes without it"
+fi
 if ((${#consoleClients[@]})); then
 	rsync -a "${nrolink[@]}" "${consoleClients[@]}" "$tmp/"
 fi

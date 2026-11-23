@@ -8,11 +8,14 @@
 #   server), as the stable client channel serves it (data/runtime/stable)
 # - AyaEX-Server-linux-x64-TAG.tar.gz: Aya.Server and the files it runs with,
 #   the same set deploy/release.sh sends to the VPS
+# - AyaEX-Server-linux-arm64-TAG.tar.gz: the same for 64-bit Arm Linux: the
+#   arm64 Aya.Server and libfmod (aya-dev build_server_arm64.sh, in
+#   build/arm64-linux-rel/bin) with the x64 archive's data files
 # - AyaEX-WiiU-TAG.wuhb and AyaEX-Switch-TAG.nro: the console apps offered on
 #   /download (data/downloads)
 # - SHA256SUMS and BUILD.txt (where each file came from)
 #
-# Both archives unpack into an aya-dev/ folder laid out like the client's build
+# The archives unpack into an aya-dev/ folder laid out like the client's build
 # tree, which MercuryCore and MercuryRCC expect beside them. With --release,
 # everything comes from that deploy/release.sh release instead, so the public
 # builds are the ones the VPS runs (its web app is the dev build it was made
@@ -62,6 +65,19 @@ for f in "$bin/Aya.Server" "$bin/libfmod.so" "$bin/libfmod.so.13" "$bin/ClientSe
 	"$engine/client/resources" "$web/Aya.App.html" "$web/Aya.App.wasm"; do
 	[[ -e "$f" ]] || { echo "missing: $f" >&2; exit 1; }
 done
+# the arm64 server: the binary and FMOD from the arm64 build, the data files
+# from the x64 one; a release made before there was an arm64 build goes out
+# without it
+armbin="$engine/build/arm64-linux-rel/bin"
+armfiles=(Aya.Server libfmod.so libfmod.so.13)
+arm64=1
+for f in "${armfiles[@]}"; do
+	[[ -e "$armbin/$f" ]] || arm64=0
+done
+if ((arm64)) && ! file -L "$armbin/Aya.Server" | grep -q "ARM aarch64"; then
+	echo "$armbin/Aya.Server isn't an arm64 binary" >&2
+	exit 1
+fi
 # the console apps, published as AyaEX-<name>-TAG.<ext>; a release made before
 # an app was offered on /download goes out without it
 declare -A apps=([WiiU]=AyaEX.wuhb [Switch]=Aya.Switch.nro)
@@ -91,6 +107,16 @@ for f in Aya.Server libfmod.so libfmod.so.13 ClientSettings.json shaders platfor
 	ln -s "$bin/$f" "$stage/server/aya-dev/build/x64-linux-rel/bin/$f"
 done
 ln -s "$engine/client/resources" "$stage/server/aya-dev/client/resources"
+if ((arm64)); then
+	mkdir -p "$stage/server-arm64/aya-dev/build/arm64-linux-rel/bin" "$stage/server-arm64/aya-dev/client"
+	for f in "${armfiles[@]}"; do
+		ln -s "$armbin/$f" "$stage/server-arm64/aya-dev/build/arm64-linux-rel/bin/$f"
+	done
+	for f in ClientSettings.json shaders platform; do
+		ln -s "$bin/$f" "$stage/server-arm64/aya-dev/build/arm64-linux-rel/bin/$f"
+	done
+	ln -s "$engine/client/resources" "$stage/server-arm64/aya-dev/client/resources"
+fi
 
 pack() { # name, staged dir
 	# --dereference follows the staging links (the build trees have no
@@ -101,12 +127,23 @@ pack() { # name, staged dir
 }
 pack "AyaEX-Web-$tag.tar.gz" "$stage/web"
 pack "AyaEX-Server-linux-x64-$tag.tar.gz" "$stage/server"
+if ((arm64)); then
+	pack "AyaEX-Server-linux-arm64-$tag.tar.gz" "$stage/server-arm64"
+	if [[ "$armbin/Aya.Server" -ot "$bin/Aya.Server" ]]; then
+		echo "  note: the arm64 Aya.Server is older than the x64 one (aya-dev build_server_arm64.sh rebuilds it)"
+	fi
+else
+	echo "  no arm64 server in $armbin: left out"
+fi
 rm -rf "$stage"
 {
 	echo "AyaEX $tag"
 	echo "made $(date -Iseconds) from $from"
 	echo "web: $weblabel"
 	echo "server: Aya.Server $(date -r "$bin/Aya.Server" -Iseconds)"
+	if ((arm64)); then
+		echo "server arm64: Aya.Server $(date -r "$armbin/Aya.Server" -Iseconds)"
+	fi
 } >"$tmp/BUILD.txt"
 for app in WiiU Switch; do
 	src="$consoles/${apps[$app]}"
