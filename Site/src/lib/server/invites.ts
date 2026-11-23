@@ -194,16 +194,17 @@ export type Invite = {
 	expiry?: Date
 	usesLeft: number
 	kind?: string
-	usedBy: string[]
+	// how many accounts it made (not who: the page doesn't name them)
+	used: number
 }
 
-/** A member's invites (their keys, and who used them), who invited them, and who they invited */
+/** A member's invites (their keys, and how many used them) and who invited them */
 export async function memberInvites(user: string) {
 	const [invites, inviter] = await db.query<
 		[Omit<Invite, "code">[], { username?: string; kind?: string } | null]
 	>(
 		`SELECT record::id(id) AS id, created, expiry, usesLeft, kind,
-			<-used<-user.username AS usedBy
+			count(<-used<-user) AS used
 		FROM regKey WHERE creator = $user ORDER BY created DESC;
 		(SELECT creator.username AS username, kind FROM $user->used->regKey)[0];`,
 		{ user: Record("user", user) }
@@ -363,7 +364,10 @@ export async function apply(input: typeof applicationSchema.infer) {
 			{ username: input.username }
 		)
 		if (pending >= maxPending)
-			error(503, "There are too many applications waiting. Try again later.")
+			error(
+				503,
+				"There are too many applications waiting. Try again later."
+			)
 		if (taken)
 			error(409, "That username is taken, or already has an application")
 		applying.tokens--

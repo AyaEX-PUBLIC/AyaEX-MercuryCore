@@ -13,7 +13,8 @@
 		`${page.url.origin}/register?invite=${encodeURIComponent(code)}`
 
 	function inviteState(invite: (typeof data.invites)[number]) {
-		if (invite.usedBy.length) return ["used", `Used by ${invite.usedBy.join(", ")}`]
+		if (invite.used > 1) return ["used", `Used by ${invite.used} people`]
+		if (invite.used) return ["used", "Used"]
 		if (invite.usesLeft < 1) return ["off", "Disabled"]
 		if (invite.expiry && new Date(invite.expiry) < new Date())
 			return ["off", "Expired"]
@@ -27,7 +28,8 @@
 		} catch {}
 	}
 
-	let invitees = $derived(data.invites.flatMap(i => i.usedBy))
+	// how many people you invited (they aren't named)
+	let invitees = $derived(data.invites.reduce((n, i) => n + i.used, 0))
 	const kinds: { [_: string]: string } = {
 		purchase: "bought invite",
 		application: "approved application"
@@ -72,16 +74,9 @@
 					{/if}
 					<div>
 						<dt>You invited</dt>
-						<dd>{invitees.length} {invitees.length === 1 ? "person" : "people"}</dd>
+						<dd>{invitees} {invitees === 1 ? "person" : "people"}</dd>
 					</div>
 				</dl>
-				{#if invitees.length}
-					<div class="flex flex-wrap gap-2 px-4 pb-4">
-						{#each invitees as name}
-							<a href="/user/{name}" class="badge">{name}</a>
-						{/each}
-					</div>
-				{/if}
 			</section>
 
 			{#if data.purchase.enabled}
