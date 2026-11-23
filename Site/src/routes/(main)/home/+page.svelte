@@ -355,10 +355,11 @@
 	}
 
 	/* friends on one line, no scrolling: the page renders as many as fit
-	   (fitting); until it has measured, further rows are 0 high and hidden */
+	   (fitting); until it has measured, further rows are 0 high and hidden.
+	   The columns share the row's width, so a full row has no gap at its end */
 	.friends {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, 6.5rem);
+		grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
 		grid-template-rows: auto;
 		grid-auto-rows: 0;
 		column-gap: 0.75rem;
