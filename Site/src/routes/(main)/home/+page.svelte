@@ -21,6 +21,15 @@
 		)
 	)
 
+	// friends on one line, as many as fit (the rest are behind "See all"):
+	// 6.5rem tiles, 0.75rem apart, inside 0.25rem of padding
+	let friendsWidth = $state(0)
+	let fitting = $derived(
+		friendsWidth
+			? Math.max(1, Math.floor((friendsWidth - 8 + 12) / (104 + 12)))
+			: 12
+	)
+
 	let played = $derived(data.rows.find(row => row.key === "played"))
 	let popular = $derived(data.rows.find(row => row.key === "popular"))
 
@@ -112,8 +121,8 @@
 				</div>
 				<div class="panel box">
 					{#if friends.length > 0}
-						<div class="friends">
-							{#each friends.slice(0, 12) as friend, num (friend.username)}
+						<div class="friends" bind:clientWidth={friendsWidth}>
+							{#each friends.slice(0, fitting) as friend, num (friend.username)}
 								<a
 									in:fade|global={{ num, total: friends.length }}
 									href="/user/{friend.username}"
@@ -345,18 +354,19 @@
 		}
 	}
 
-	/* friends on one line, scrolling sideways when they don't fit */
+	/* friends on one line, no scrolling: the page renders as many as fit
+	   (fitting); until it has measured, further rows are 0 high and hidden */
 	.friends {
 		display: grid;
-		grid-auto-flow: column;
-		grid-auto-columns: 6.5rem;
-		gap: 0.75rem;
-		overflow-x: auto;
-		overscroll-behavior-x: contain;
-		scrollbar-width: thin;
+		grid-template-columns: repeat(auto-fill, 6.5rem);
+		grid-template-rows: auto;
+		grid-auto-rows: 0;
+		column-gap: 0.75rem;
+		row-gap: 0;
+		overflow: hidden;
 		/* room for focus rings */
-		padding: 0.125rem;
-		margin: -0.125rem;
+		padding: 0.25rem;
+		margin: -0.25rem;
 	}
 
 	.friend {
