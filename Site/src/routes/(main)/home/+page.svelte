@@ -1,7 +1,10 @@
 <script lang="ts">
+	// The home page, laid out like Roblox's: a greeting, your friends, rows of
+	// games, then the shoutbox (Roblox's feed) beside the news.
+
 	import Head from "$components/Head.svelte"
+	import Place from "$components/Place.svelte"
 	import Shoutbox from "$components/Shoutbox.svelte"
-	import User from "$components/User.svelte"
 	import fade from "$lib/fade"
 	import { encode } from "$lib/urlName"
 
@@ -11,23 +14,11 @@
 
 	// people in game first, then online, then everyone else
 	const statusOrder = { Playing: 0, Online: 1, Offline: 2 }
+	const presence = { Playing: "In game", Online: "Online", Offline: "" }
 	let friends = $derived(
 		data.friends.toSorted(
 			(a, b) => statusOrder[a.status] - statusOrder[b.status]
 		)
-	)
-	let friendsOnline = $derived(
-		data.friends.filter(f => f.status !== "Offline").length
-	)
-
-	// the busiest and best liked games
-	let games = $derived(
-		data.places
-			.toSorted(
-				(a, b) =>
-					b.playerCount - a.playerCount || b.likeCount - a.likeCount
-			)
-			.slice(0, 6)
 	)
 
 	// UTC, so the server and the browser agree on the day
@@ -38,52 +29,67 @@
 			year: "numeric",
 			timeZone: "UTC"
 		})
-
-	const quickLinks = [
-		["Customise character", "/character", "fa-user-pen"],
-		["Inventory", "/inventory", "fa-box-open-full"],
-		["Friend requests", "/requests", "fa-user-group"],
-		["Settings", "/settings", "fa-gears"]
-	]
 </script>
 
 <Head name={data.siteName} title="Home" />
 
 <div class="ctnr">
-	<div
-		class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)_19rem] items-start">
-		<!-- You -->
-		<aside class="panel overflow-clip <lg:flex-row!">
-			<a
-				href="/user/{user.username}"
-				class="avatar <lg:w-28 <lg:shrink-0"
-				aria-label="Your profile">
-				<img src="/api/avatar/{user.username}-body" alt="" />
-			</a>
-			<div class="flex flex-col min-w-0 flex-1">
-				<div class="p-4">
-					<div class="eyebrow pb-1.5">Welcome back</div>
-					<h1 class="text-2xl break-words">{data.greet}</h1>
-				</div>
-				<nav class="quick <lg:hidden">
-					{#each quickLinks as [name, href, icon]}
-						<a {href} class="light-text">
-							<fa class={icon}></fa>
-							{name}
-							<fa fa-arrow-right class="arrow"></fa>
-						</a>
-					{/each}
-				</nav>
-				<div class="px-4 pb-4 lg:hidden">
-					<a href="/character" class="btn btn-sm btn-tertiary">
-						<fa fa-user-pen></fa>
-						Customise
-					</a>
-				</div>
-			</div>
-		</aside>
+	<header class="hello">
+		<a href="/user/{user.username}" class="me" aria-label="Your profile">
+			<img src="/api/avatar/{user.username}" alt="" />
+		</a>
+		<h1>{data.greet}</h1>
+	</header>
 
-		<!-- Shoutbox -->
+	<section class="row" aria-labelledby="friends-title">
+		<div class="row-head">
+			<h2 id="friends-title">Friends ({friends.length})</h2>
+			<a href="/user/{user.username}/friends">See all</a>
+		</div>
+		{#if friends.length > 0}
+			<div class="strip friends">
+				{#each friends.slice(0, 24) as friend, num (friend.username)}
+					<a
+						in:fade|global={{ num, total: friends.length }}
+						href="/user/{friend.username}"
+						class="friend light-text">
+						<span class={["head", friend.status]}>
+							<img
+								src="/api/avatar/{friend.username}"
+								alt=""
+								loading="lazy" />
+						</span>
+						<span class="name">{friend.username}</span>
+						{#if presence[friend.status]}
+							<span class={["presence", friend.status]}>
+								{presence[friend.status]}
+							</span>
+						{/if}
+					</a>
+				{/each}
+			</div>
+		{:else}
+			<p class="none">No friends yet</p>
+		{/if}
+	</section>
+
+	{#each data.rows as row (row.key)}
+		<section class="row" aria-labelledby="{row.key}-title">
+			<div class="row-head">
+				<h2 id="{row.key}-title">{row.title}</h2>
+				<a href="/games?sort={row.key}">See all</a>
+			</div>
+			<div class="strip games">
+				{#each row.places as place, num (place.id)}
+					<div class="card">
+						<Place {place} {num} total={row.places.length} />
+					</div>
+				{/each}
+			</div>
+		</section>
+	{/each}
+
+	<div class={["bottom", { "with-news": data.news.length > 0 }]}>
 		{#if data.shoutbox.channels.length > 0}
 			{#key data.shoutbox.channel}
 				<Shoutbox {user} initial={data.shoutbox} />
@@ -97,186 +103,248 @@
 			</section>
 		{/if}
 
-		<!-- Friends and games -->
-		<aside class="flex flex-col gap-6 lg:col-start-2 xl:col-start-auto">
-			{#if data.news.length > 0}
-				<section class="panel overflow-clip">
-					<div class="panel-head">
-						<span>News</span>
-						<a href="/news">See all</a>
-					</div>
-					<div class="flex flex-col">
-						{#each data.news as post, num (post.id)}
-							<a
-								in:fade|global={{ num, total: data.news.length }}
-								href="/news/{post.id}/{encode(post.title)}"
-								class="headline light-text">
-								<span class="eyebrow">{newsDate(post.published)}</span>
-								<span class="block text-sm font-500">{post.title}</span>
-							</a>
-						{/each}
-					</div>
-				</section>
-			{/if}
-
-			<section class="panel">
+		{#if data.news.length > 0}
+			<section class="panel overflow-clip self-start">
 				<div class="panel-head">
-					<span>
-						Friends
-						{#if data.friends.length > 0}
-							<span class="dim-text">
-								&middot; {friendsOnline} online
-							</span>
-						{/if}
-					</span>
-					<a href="/user/{user.username}/friends">See all</a>
+					<span>News</span>
+					<a href="/news">See all</a>
 				</div>
-				{#if friends.length > 0}
-					<div class="grid grid-cols-4 gap-x-2 gap-y-4 p-4">
-						{#each friends.slice(0, 12) as friend, num (friend.username)}
-							<span
-								in:fade|global={{ num, total: friends.length }}
-								class="min-w-0">
-								<User user={friend} size="100%" bg="accent" bottom />
-							</span>
-						{/each}
-					</div>
-				{:else}
-					<p class="grey-text text-sm p-4">
-						No friends yet.
-					</p>
-				{/if}
+				{#each data.news as post, num (post.id)}
+					<a
+						in:fade|global={{ num, total: data.news.length }}
+						href="/news/{post.id}/{encode(post.title)}"
+						class="post light-text">
+						<span class="title">{post.title}</span>
+						<span class="date">{newsDate(post.published)}</span>
+					</a>
+				{/each}
 			</section>
-
-			{#if games.length > 0}
-				<section class="panel overflow-clip">
-					<div class="panel-head">
-						<span>Games</span>
-						<a href="/games">Browse all</a>
-					</div>
-					<div class="flex flex-col">
-						{#each games as place, num (place.id)}
-							{@const slug = encode(place.name)}
-							<a
-								in:fade|global={{ num, total: games.length }}
-								href="/place/{place.id}/{slug}"
-								class="game light-text">
-								<img
-									src="/place/{place.id}/{slug}/icon"
-									alt=""
-									loading="lazy" />
-								<span class="min-w-0 flex-1">
-									<span class="block text-sm font-500 truncate">
-										{place.name}
-									</span>
-									<span class="eyebrow">
-										<fa fa-user></fa>
-										{place.playerCount} playing
-									</span>
-								</span>
-							</a>
-						{/each}
-					</div>
-				</section>
-			{/if}
-		</aside>
+		{/if}
 	</div>
 </div>
 
 <style>
-	.avatar {
-		display: block;
+	.hello {
+		display: flex;
+		align-items: center;
+		gap: 1.5rem;
+		margin-bottom: 2.5rem;
+		& h1 {
+			min-width: 0;
+			font-size: 2.25rem;
+			font-weight: 700;
+			line-height: 1.15;
+			overflow-wrap: anywhere;
+		}
+		@media (max-width: 639.9px) {
+			gap: 1rem;
+			margin-bottom: 2rem;
+			& h1 {
+				font-size: 1.625rem;
+			}
+		}
+	}
+
+	.me {
+		flex-shrink: 0;
+		width: 7rem;
 		aspect-ratio: 1;
-		background: var(--darker);
-		border-bottom: 1px solid var(--accent2);
+		overflow: hidden;
+		background: var(--accent);
+		border: 1px solid var(--accent2);
+		border-radius: 999px;
+		transition: border-color 0.15s;
+		&:hover {
+			border-color: var(--accent3);
+		}
 		& img {
 			width: 100%;
 			height: 100%;
-			object-fit: contain;
-			transition: scale 0.3s;
+			object-fit: cover;
 		}
-		&:hover img {
-			scale: 1.04;
-		}
-		@media (max-width: 1023.9px) {
-			border-bottom: 0;
-			border-right: 1px solid var(--accent2);
+		@media (max-width: 639.9px) {
+			width: 4.5rem;
 		}
 	}
 
-	.quick {
-		border-top: 1px solid var(--accent2);
+	.row + .row {
+		margin-top: 2.5rem;
+	}
+
+	.row-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-bottom: 1rem;
+		& h2 {
+			font-size: 1.375rem;
+			font-weight: 600;
+		}
 		& a {
-			display: flex;
-			align-items: center;
-			gap: 0.75rem;
-			padding: 0.625rem 1rem;
+			flex-shrink: 0;
 			font-size: 0.9375rem;
-			/* the panel clips its corners: keep the focus ring inside */
-			outline-offset: -2px;
-			transition: background-color 0.15s;
+			color: var(--grey-text);
+			transition: color 0.15s;
 			&:hover {
-				background: var(--accent);
-				& .arrow {
-					opacity: 1;
-				}
-			}
-			& + a {
-				border-top: 1px solid var(--accent2);
+				color: var(--light-text);
 			}
 		}
-		& fa {
-			width: 1rem;
+	}
+
+	.none {
+		font-size: 0.9375rem;
+		color: var(--grey-text);
+	}
+
+	/* a row that scrolls sideways when it doesn't fit, as on Roblox */
+	.strip {
+		display: grid;
+		grid-auto-flow: column;
+		gap: 1rem;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scroll-snap-type: x proximity;
+		scrollbar-width: thin;
+		/* room for the hover lift and focus rings */
+		padding: 0.25rem 0.125rem 0.5rem;
+		margin: -0.25rem -0.125rem -0.5rem;
+		& > * {
+			scroll-snap-align: start;
+		}
+	}
+
+	/* six cards to a row, whatever the row holds, and at least 10rem each */
+	.games {
+		grid-auto-columns: max(10rem, calc((100% - 5rem) / 6));
+	}
+
+	.card {
+		overflow: clip;
+		border: 1px solid var(--accent2);
+		border-radius: var(--rounding-lg);
+		transition:
+			border-color 0.15s,
+			translate 0.15s;
+		&:hover {
+			border-color: var(--accent3);
+		}
+		& :global(.name) {
+			font-size: 0.9375rem;
+		}
+		& :global(.stats) {
 			font-size: 0.8125rem;
+		}
+		& :global(a) {
+			outline-offset: -2px;
+		}
+	}
+
+	.friends {
+		grid-auto-columns: 6.5rem;
+	}
+
+	.friend {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.25rem;
+		min-width: 0;
+		text-align: center;
+		&:hover .head {
+			border-color: var(--accent3);
+		}
+		&:hover .name {
 			color: var(--grey-text);
 		}
-		& .arrow {
-			margin-left: auto;
-			font-size: 0.6875rem;
-			opacity: 0;
-			transition: opacity 0.15s;
+	}
+
+	.head {
+		width: 5.5rem;
+		aspect-ratio: 1;
+		margin-bottom: 0.375rem;
+		overflow: hidden;
+		background: var(--accent);
+		border: 2px solid var(--accent2);
+		border-radius: 999px;
+		transition: border-color 0.15s;
+		&.Online {
+			border-color: #38bdf8;
+		}
+		&.Playing {
+			border-color: var(--success);
+		}
+		& img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
 		}
 	}
 
-	.headline {
+	.name {
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-size: 0.875rem;
+		font-weight: 500;
+		transition: color 0.15s;
+	}
+
+	.presence {
+		font-size: 0.75rem;
+		&.Online {
+			color: #38bdf8;
+		}
+		&.Playing {
+			color: var(--success);
+		}
+	}
+
+	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+		.card:hover {
+			translate: 0 -2px;
+		}
+	}
+
+	.bottom {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.5rem;
+		align-items: start;
+		margin-top: 3rem;
+		@media (min-width: 1024px) {
+			&.with-news {
+				grid-template-columns: minmax(0, 1fr) 20rem;
+			}
+		}
+	}
+
+	.post {
 		display: flex;
 		flex-direction: column;
 		gap: 0.25rem;
-		padding: 0.75rem 1rem;
+		padding: 0.875rem 1rem;
 		outline-offset: -2px;
 		transition: background-color 0.15s;
 		&:hover {
 			background: var(--accent);
 		}
-		& + .headline {
+		& + .post {
 			border-top: 1px solid var(--accent2);
 		}
-	}
-
-	.game {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		padding: 0.625rem 1rem;
-		outline-offset: -2px;
-		transition: background-color 0.15s;
-		&:hover {
-			background: var(--accent);
+		& .title {
+			display: -webkit-box;
+			-webkit-line-clamp: 2;
+			-webkit-box-orient: vertical;
+			overflow: hidden;
+			font-size: 0.9375rem;
+			font-weight: 500;
+			line-height: 1.35;
 		}
-		& + .game {
-			border-top: 1px solid var(--accent2);
-		}
-		& img {
-			width: 2.75rem;
-			height: 2.75rem;
-			object-fit: cover;
-			background: var(--darker);
-			border: 1px solid var(--accent2);
-			border-radius: var(--rounding);
-		}
-		& fa {
-			font-size: 0.625rem;
-			padding-right: 0.125rem;
+		& .date {
+			font-size: 0.8125rem;
+			color: var(--grey-text);
 		}
 	}
 </style>

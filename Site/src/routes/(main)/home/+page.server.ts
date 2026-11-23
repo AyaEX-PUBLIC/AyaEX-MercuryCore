@@ -2,6 +2,7 @@ import { authorise } from "$lib/server/auth"
 import { messages, pageSize, readableChannels } from "$lib/server/shoutbox"
 import { cursor } from "$lib/server/shoutbox/live"
 import { db, Record } from "$lib/server/surreal"
+import { type Category, categories, listQuery } from "../games/categories"
 import homeQuery from "./home.surql"
 import newsQuery from "./news.surql"
 
@@ -26,9 +27,14 @@ const greets: readonly ((u: string) => string)[] = Object.freeze([
 	u => `Hello, ${u}!`,
 ])
 
+// the rows of games, as on Roblox's home page; each is a list of /games
+const rowKeys: readonly Category[] = ["favourites", "featured", "popular"]
+const rowLength = 6
+
 export async function load({ locals, url }) {
 	const { user } = await authorise(locals)
 	// (main)/+layout.server.ts will handle most redirects for logged-out users, but sometimes errors for this page.
+	const qp = { user: Record("user", user.id) }
 
 	// taken before loading messages, so the live stream can't miss any sent meanwhile
 	const live = cursor()
@@ -36,9 +42,12 @@ export async function load({ locals, url }) {
 	const wanted = url.searchParams.get("channel")
 	const channel = channels.find(c => c.id === wanted) || channels[0]
 
-	const [[places, friends], shouts, [news]] = await Promise.all([
-		db.query<[Place[], BasicUser[]]>(homeQuery, {
-			user: Record("user", user.id),
+	const [[friends], lists, shouts, [news]] = await Promise.all([
+		db.query<[BasicUser[]]>(homeQuery, qp),
+		db.query<Place[][]>(rowKeys.map(listQuery).join(""), {
+			...qp,
+			limit: rowLength,
+			start: 0,
 		}),
 		channel ? messages(channel.id, user) : [],
 		db.query<[News[]]>(newsQuery),
@@ -46,8 +55,15 @@ export async function load({ locals, url }) {
 
 	return {
 		greet: greets[Math.floor(Math.random() * greets.length)](user.username),
-		places,
 		friends,
+		// empty rows are left out
+		rows: rowKeys
+			.map((key, i) => ({
+				key,
+				title: categories[key].title,
+				places: lists[i],
+			}))
+			.filter(row => row.places.length > 0),
 		news,
 		shoutbox: {
 			channels,
