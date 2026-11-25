@@ -28,7 +28,7 @@
 <OneScreen {data}>
 	<main class="flex flex-1 flex-col">
 		<MarkHero dots>
-			<div class="max-w-160 pb-12">
+			<div class="max-w-160 pb-4">
 				<a href="https://http.cat/images/{status}.jpg" target="_blank" rel="noreferrer" class="eyebrow">
 					Error {status}
 				</a>

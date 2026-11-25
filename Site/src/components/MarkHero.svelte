@@ -30,7 +30,9 @@
 	.hero {
 		display: flex;
 		flex: 1;
-		min-height: 34rem;
+		@media (min-width: 640px) {
+			min-height: 24rem;
+		}
 		&.dots {
 			--mark: var(--accent1);
 			--mark-dots: var(--primary);
@@ -46,14 +48,15 @@
 		padding-block: 2.5rem;
 	}
 
-	/* phones: above the words, as wide as the page */
+	/* phones: above the words, in the space they leave */
 	.mark {
+		position: relative;
 		flex: 1;
-		min-height: 0;
-		padding-bottom: 2rem;
+		min-height: 13rem;
+		margin-bottom: 2rem;
 		& :global(svg) {
-			max-height: 24rem;
-			margin-block: auto;
+			position: absolute;
+			inset: 0;
 		}
 	}
 
@@ -61,11 +64,8 @@
 	@media (min-width: 640px) {
 		.mark {
 			position: absolute;
-			inset: 3.5rem 2rem 3.25rem 30%;
-			padding: 0;
-			& :global(svg) {
-				max-height: none;
-			}
+			inset: 2.5rem 2rem 2.5rem 30%;
+			margin: 0;
 		}
 		.words {
 			position: relative;

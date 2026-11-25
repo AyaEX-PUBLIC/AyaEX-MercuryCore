@@ -10,12 +10,12 @@
 	import { parse } from "$lib/markdown"
 
 	const pieces = {
-		login: undefined, // all of it
+		login: ["sweep", "stem", "dotsAbove", "dotsBelow"],
 		register: ["crest", "stem"],
 		phrase: ["sweep", "stem", "dotsBelow"],
 		recover: ["sweep", "dotsBelow"],
 		apply: ["sweep", "dotsAbove", "dotsBelow"]
-	} satisfies { [_: string]: Stroke[] | undefined }
+	} satisfies { [_: string]: Stroke[] }
 
 	const {
 		mark = "login",
@@ -78,9 +78,21 @@
 <style>
 	.body {
 		position: relative;
+		display: flex;
 		flex: 1;
+		flex-direction: column;
 		isolation: isolate;
 		overflow: clip;
+		/* the space left around the form, a little more of it below */
+		&::before {
+			content: "";
+			flex: 2 1 2rem;
+			max-height: 9rem;
+		}
+		&::after {
+			content: "";
+			flex: 3 1 2.5rem;
+		}
 	}
 
 	/* placed from the middle of the page, so it keeps its place beside the form */
@@ -95,7 +107,7 @@
 		pointer-events: none;
 		&.login {
 			--x: -7.5rem;
-			--y: -18rem;
+			--y: -27rem;
 			--size: 94rem;
 		}
 		&.register {
@@ -114,7 +126,7 @@
 		}
 		&.phrase {
 			--x: 2.5rem;
-			--y: -19.75rem;
+			--y: -26rem;
 			--size: 87.5rem;
 		}
 		&.recover {
@@ -124,18 +136,13 @@
 		}
 		&.apply {
 			--x: -5rem;
-			--y: -30rem;
+			--y: -34rem;
 			--size: 106rem;
 		}
 	}
 
 	.columns {
-		padding-block: clamp(2.5rem, 16dvh, 10rem) 4rem;
-		/* these are taller */
-		&.phrase,
-		&.apply {
-			padding-top: clamp(2.5rem, 10dvh, 8rem);
-		}
+		width: 100%;
 	}
 
 	.with-news {
