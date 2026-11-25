@@ -1,16 +1,27 @@
 <script lang="ts">
+	// The signed-out form pages: the form on the left of the page, over a
+	// faint piece of the mark (another one on each page)
+
 	import type { Snippet } from "svelte"
 	import { page } from "$app/state"
-	import Banners from "$components/Banners.svelte"
-	import Footer from "$components/Footer.svelte"
+	import Mark, { type Stroke } from "$components/Mark.svelte"
 	import Markdown from "$components/Markdown.svelte"
+	import OneScreen from "$components/OneScreen.svelte"
 	import { parse } from "$lib/markdown"
 
+	const pieces = {
+		login: undefined, // all of it
+		register: ["crest", "stem"],
+		phrase: ["sweep", "stem", "dotsBelow"],
+		recover: ["sweep", "dotsBelow"],
+		apply: ["sweep", "dotsAbove", "dotsBelow"]
+	} satisfies { [_: string]: Stroke[] | undefined }
+
 	const {
-		name,
+		mark = "login",
 		children
 	}: {
-		name: string
+		mark?: keyof typeof pieces
 		children?: Snippet
 	} = $props()
 
@@ -31,119 +42,150 @@
 		})
 </script>
 
-<div class="page">
-	<!-- the public banners (these pages have no navbar to show them) -->
-	{#if data.banners?.length}
-		<Banners banners={data.banners} />
-	{/if}
+<OneScreen {data}>
+	<div class="body">
+		<div class={["mark", mark]}>
+			<Mark only={pieces[mark]} />
+		</div>
 
-	<div class={["body", { "with-news": notices.length > 0 }]}>
-		<section class="form">
-			<div class="w-full max-w-100 mx-auto">
-				<a href="/" class="brand">
-					<img src="/assets/icon" alt="" width="24" height="24" class="size-6" />
-					{name}
-				</a>
+		<div class={["ctnr columns", mark, { "with-news": notices.length > 0 }]}>
+			<section class="form">
 				{@render children?.()}
-			</div>
-		</section>
+			</section>
 
-		{#if notices.length > 0}
-			<aside class="panel news" aria-labelledby="news-title">
-				<h2 id="news-title" class="panel-head">Latest news</h2>
-				{#each notices as notice (notice.id)}
-					<article class="notice">
-						<h3>{notice.title}</h3>
-						<time datetime={new Date(notice.created).toISOString()}>
-							{newsDate(new Date(notice.created))}
-						</time>
-						{#if notice.body}
-							<div class="text">
-								<Markdown blocks={parse(notice.body)} />
-							</div>
-						{/if}
-					</article>
-				{/each}
-			</aside>
-		{/if}
+			{#if notices.length > 0}
+				<aside class="panel news" aria-labelledby="news-title">
+					<h2 id="news-title" class="panel-head">Latest news</h2>
+					{#each notices as notice (notice.id)}
+						<article class="notice">
+							<h3>{notice.title}</h3>
+							<time datetime={new Date(notice.created).toISOString()}>
+								{newsDate(new Date(notice.created))}
+							</time>
+							{#if notice.body}
+								<div class="text">
+									<Markdown blocks={parse(notice.body)} />
+								</div>
+							{/if}
+						</article>
+					{/each}
+				</aside>
+			{/if}
+		</div>
 	</div>
-
-	<Footer data={page.data as import("../$types").LayoutData} />
-</div>
+</OneScreen>
 
 <style>
-	/* one centred form, filling the screen above the footer; with notices, the
-	   form and "Latest news" side by side (stacked on narrow screens) */
-	.page {
-		display: flex;
-		flex-direction: column;
-		min-height: 100vh;
-		min-height: 100dvh;
+	.body {
+		position: relative;
+		flex: 1;
+		isolation: isolate;
+		overflow: clip;
 	}
 
-	.body {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
+	/* placed from the middle of the page, so it keeps its place beside the form */
+	.mark {
+		--mark: var(--accent1);
+		position: absolute;
+		z-index: -1;
+		top: var(--y);
+		left: calc(50% + var(--x));
+		width: var(--size);
+		height: var(--size);
+		pointer-events: none;
+		&.login {
+			--x: -7.5rem;
+			--y: -18rem;
+			--size: 94rem;
+		}
+		&.register {
+			--x: -24.5rem;
+			--y: -7.25rem;
+			--size: 94rem;
+			/* its pieces are on the right, so it moves in on narrow screens */
+			@media (max-width: 1023px) {
+				--x: -34rem;
+			}
+			@media (max-width: 639px) {
+				--x: -38rem;
+				--y: 5rem;
+				--size: 60rem;
+			}
+		}
+		&.phrase {
+			--x: 2.5rem;
+			--y: -19.75rem;
+			--size: 87.5rem;
+		}
+		&.recover {
+			--x: -1.25rem;
+			--y: -47.25rem;
+			--size: 106rem;
+		}
+		&.apply {
+			--x: -5rem;
+			--y: -30rem;
+			--size: 106rem;
+		}
+	}
+
+	.columns {
+		padding-block: clamp(2.5rem, 16dvh, 10rem) 4rem;
+		/* these are taller */
+		&.phrase,
+		&.apply {
+			padding-top: clamp(2.5rem, 10dvh, 8rem);
+		}
 	}
 
 	.with-news {
 		@media (min-width: 1024px) {
 			display: grid;
 			grid-template-columns: minmax(0, 1fr) 22rem;
-			align-items: center;
+			align-items: start;
 			gap: 3rem;
-			width: 100%;
-			max-width: 72rem;
-			margin-inline: auto;
-			padding-inline: 1.5rem;
 		}
 	}
 
-	.brand {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.625rem;
-		margin-bottom: 2.5rem;
-		font-weight: 600;
-		letter-spacing: -0.01em;
-		color: var(--light-text);
-	}
-
 	.form {
-		display: flex;
-		flex: 1;
-		align-items: flex-start;
-		padding: 2.5rem 1.5rem 4rem;
-		@media (min-width: 1024px) {
-			align-items: center;
-			min-height: calc(100dvh - 4rem);
+		max-width: 25rem;
+		.phrase > & {
+			max-width: 35rem;
 		}
 		& :global(form button.btn-primary) {
 			width: 100%;
 			margin-top: 0.5rem;
 		}
-		& :global(h2) {
-			font-size: 1.75rem;
-			letter-spacing: -0.02em;
+		/* half-transparent, the mark would show through it */
+		& :global(.btn-primary:disabled) {
+			opacity: 1;
+			color: color-mix(in srgb, #fff 50%, var(--background));
+			background: color-mix(in srgb, var(--primary) 50%, var(--background));
+			border-color: transparent;
 		}
-		& :global(h2 + p) {
-			padding-top: 0.5rem;
+		/* a title may be wider than the form */
+		& :global(h1) {
+			width: max-content;
+			max-width: calc(100vw - 2.5rem);
+			font-size: 2.25rem;
+			@media (min-width: 640px) {
+				font-size: 2.75rem;
+			}
+		}
+		& :global(h1 + p) {
+			padding-top: 0.75rem;
 			color: var(--grey-text);
 		}
-	}
-
-	.with-news .form {
-		@media (min-width: 1024px) {
-			padding-inline: 0;
+		& :global(h1 + form) {
+			padding-top: 2.5rem;
 		}
 	}
 
 	.news {
-		margin: 0 1.5rem 3rem;
+		margin-top: 3rem;
 		overflow: clip;
 		@media (min-width: 1024px) {
-			margin: 0;
+			margin-top: 0.375rem;
 		}
 		& h2 {
 			font-size: 0.9375rem;

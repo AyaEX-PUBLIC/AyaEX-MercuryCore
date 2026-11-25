@@ -118,20 +118,17 @@
 	</label>
 {/snippet}
 
-<LoginShell name={data.siteName}>
+<LoginShell mark={step === "phrase" ? "phrase" : "register"}>
 	{#if step === "details"}
 		{#if data.users}
-			<h2>Register</h2>
-			<p>
-				<a href="/login">Log in</a>
-			</p>
+			<h1>Register</h1>
 		{:else}
-			<h2>First account</h2>
+			<h1>First account</h1>
 			<p>It becomes the administrator.</p>
 		{/if}
 
 		{#if data.users && data.mode === "closed"}
-			<p class="pt-4">Registration is closed.</p>
+			<p class="grey-text pt-3">Registration is closed.</p>
 		{:else}
 		<form class="pt-6" onsubmit={check}>
 			{@render field("username", "Username", "3-21 characters", "username")}
@@ -157,7 +154,7 @@
 		</form>
 		{/if}
 	{:else}
-		<PhraseMaker action="Create account" {busy} {error} oncomplete={create} />
+		<PhraseMaker title action="Create account" {busy} {error} oncomplete={create} />
 		{#if checking}
 			<p class="text-sm grey-text pt-3">
 				Making sure you're not a bot... {Math.floor(pow.progress * 100)}%
@@ -165,11 +162,28 @@
 		{/if}
 		<button
 			type="button"
-			class="btn btn-sm btn-tertiary mt-4"
+			class="change"
 			disabled={busy}
 			onclick={() => (step = "details")}>
-			<fa fa-arrow-left></fa>
 			Change details
 		</button>
 	{/if}
 </LoginShell>
+
+<style>
+	/* looks like the links under the other forms */
+	.change {
+		margin-top: 1rem;
+		padding: 0;
+		font: inherit;
+		font-size: 0.875rem;
+		color: var(--primary-text);
+		background: none;
+		border: 0;
+		cursor: pointer;
+		&:disabled {
+			opacity: 0.5;
+			cursor: not-allowed;
+		}
+	}
+</style>

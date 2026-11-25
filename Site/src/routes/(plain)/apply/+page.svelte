@@ -38,9 +38,9 @@
 	title="Apply to join"
 	description="Apply to join {data.siteName}." />
 
-<LoginShell name={data.siteName}>
+<LoginShell mark="apply">
 	{#if form?.code}
-		<h2>Application sent</h2>
+		<h1>Application sent</h1>
 		<p class="pb-4">
 			Save this link: it's the only way to check your application, and
 			it gives you your invite if you're accepted.
@@ -54,7 +54,7 @@
 			<a href={statusLink} class="btn btn-primary btn-sm">Check it now</a>
 		</div>
 	{:else if !data.open}
-		<h2>Applications are closed</h2>
+		<h1>Applications are closed</h1>
 		<p class="pt-2">
 			{data.siteName} isn't taking applications right now. If someone
 			gives you an invite, you can
@@ -62,11 +62,7 @@
 			with it.
 		</p>
 	{:else}
-		<h2>Apply to join</h2>
-		<p>
-			Have an invite?
-			<a href="/register">Register</a>
-		</p>
+		<h1>Apply to join</h1>
 		<form
 			method="post"
 			class="pt-6"
@@ -127,6 +123,9 @@
 					{busy ? "Sending..." : "Send application"}
 				{/if}
 			</button>
+			<p class="text-sm pt-4">
+				<a href="/register">Have an invite?</a>
+			</p>
 		</form>
 	{/if}
 </LoginShell>

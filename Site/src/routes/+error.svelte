@@ -2,9 +2,9 @@
 	// If an error happens in any +page or +layout file, this page will be rendered instead.
 
 	import { page } from "$app/state"
-	import Footer from "$components/Footer.svelte"
 	import Head from "$components/Head.svelte"
-	import Navbar from "$components/Navbar.svelte"
+	import MarkHero from "$components/MarkHero.svelte"
+	import OneScreen from "$components/OneScreen.svelte"
 
 	const {
 		data
@@ -25,24 +25,29 @@
 
 <Head name={data.siteName} title="Error {status}" />
 
-<Navbar {data} />
-
-<main class="flex-1 flex flex-col">
-	<div class="ctnr flex-1 flex flex-col justify-center py-20">
-		<div class="max-w-120">
-			<a href="https://http.cat/images/{status}.jpg" target="_blank" rel="noreferrer" class="eyebrow">
-				Error {status}
-			</a>
-			<h1>{title()}</h1>
-			{#if page.error?.message && !generic.test(page.error.message)}
-				<p class="grey-text pt-3">{page.error.message}</p>
-			{/if}
-			<div class="flex flex-wrap gap-3 pt-6">
-				<a href={data.user ? "/home" : "/"} class="btn btn-primary">Go to home</a>
-				<button type="button" class="btn btn-tertiary" onclick={() => history.back()}>Go back</button>
+<OneScreen {data}>
+	<main class="flex flex-1 flex-col">
+		<MarkHero dots>
+			<div class="max-w-160 pb-12">
+				<a href="https://http.cat/images/{status}.jpg" target="_blank" rel="noreferrer" class="eyebrow">
+					Error {status}
+				</a>
+				<h1>{title()}</h1>
+				{#if page.error?.message && !generic.test(page.error.message)}
+					<p class="grey-text pt-3 pb-0">{page.error.message}</p>
+				{/if}
+				<div class="flex flex-wrap gap-3 pt-6">
+					<a href={data.user ? "/home" : "/"} class="btn btn-primary">Go to home</a>
+					<button type="button" class="btn btn-tertiary" onclick={() => history.back()}>Go back</button>
+				</div>
 			</div>
-		</div>
-	</div>
-</main>
+		</MarkHero>
+	</main>
+</OneScreen>
 
-<Footer {data} />
+<style>
+	h1 {
+		padding-top: 0.5rem;
+		font-size: clamp(2.25rem, 6vw, 4rem);
+	}
+</style>

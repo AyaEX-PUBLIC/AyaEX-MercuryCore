@@ -53,28 +53,28 @@
 
 <Head name={data.siteName} title="Your application" />
 
-<LoginShell name={data.siteName}>
+<LoginShell mark="apply">
 	{#if loading}
-		<h2>Checking...</h2>
+		<h1>Checking...</h1>
 	{:else if error}
-		<h2>Application not found</h2>
+		<h1>Application not found</h1>
 		<p class="pt-2">{error}</p>
 	{:else if status}
 		<div class="eyebrow pb-2">Application for {status.username}</div>
 		{#if status.status === "pending"}
-			<h2>Waiting for review</h2>
+			<h1>Waiting for review</h1>
 			<p class="pt-2">
 				Staff haven't looked at it yet. Sent
 				{new Date(status.created).toLocaleDateString()}; check back later.
 			</p>
 		{:else if status.status === "rejected"}
-			<h2>Not accepted</h2>
+			<h1>Not accepted</h1>
 			<p class="pt-2">Sorry, your application wasn't accepted.</p>
 			{#if status.note}
 				<blockquote class="note">{status.note}</blockquote>
 			{/if}
 		{:else}
-			<h2>You're in!</h2>
+			<h1>You're in!</h1>
 			{#if status.note}
 				<blockquote class="note">{status.note}</blockquote>
 			{/if}

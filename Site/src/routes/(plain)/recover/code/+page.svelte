@@ -49,9 +49,9 @@
 	title="Make a new recovery phrase"
 	description="Get back into your {data.siteName} account with a reset code." />
 
-<LoginShell name={data.siteName}>
+<LoginShell mark={username ? "phrase" : "recover"}>
 	{#if !username}
-		<h2>Enter your reset code</h2>
+		<h1>Enter your reset code</h1>
 		<p>
 			An administrator gives you this code if you've lost your recovery
 			phrase. It works for 24 hours.
@@ -75,12 +75,11 @@
 				{busy ? "Checking…" : "Continue"}
 			</button>
 		</form>
-		<p class="text-sm grey-text pt-6">
-			Remembered your phrase?
-			<a href="/login">Log in</a>
+		<p class="text-sm pt-4">
+			<a href="/login">Log in with your phrase</a>
 		</p>
 	{:else}
-		<h2>Make a new recovery phrase</h2>
+		<h1>Make a new recovery phrase</h1>
 		<p class="pb-4">
 			For <b class="light-text">{username}</b>. Once it's saved, your old
 			phrase stops working and you're logged out everywhere else.

@@ -44,17 +44,11 @@
 	title="Log in"
 	description="Log into your {data.siteName} account." />
 
-<LoginShell name={data.siteName}>
+<LoginShell mark="login">
 	{#if data.users}
-		<h2>Log in</h2>
-		<p>
-			<a href="/register">Register</a>
-			{#if data.apply}
-				· <a href="/apply">Apply</a>
-			{/if}
-		</p>
+		<h1>Log in</h1>
 
-		<form class="pt-6" onsubmit={signIn}>
+		<form onsubmit={signIn}>
 			<PhraseEntry bind:phrase autofocus />
 			{#if error}
 				<p class="text-sm text-red-400 pb-3">{error}</p>
@@ -62,10 +56,14 @@
 			<button class="btn btn-primary w-full" disabled={!ready || busy || !validPhrase(phrase)}>
 				{busy ? "Signing in..." : "Log in"}
 			</button>
-			<p class="text-sm pt-4">
-				<a href="/recover/code">Lost your phrase?</a>
-			</p>
 		</form>
+
+		<ul class="links">
+			<li><a href="/recover/code">Lost your phrase?</a></li>
+			{#if data.apply}
+				<li><a href="/apply">Apply to join</a></li>
+			{/if}
+		</ul>
 
 		{#if data.passwordSignIn}
 			<details class="legacy" open={!!($errors.username || $errors.password)}>
@@ -90,7 +88,7 @@
 			</details>
 		{/if}
 	{:else}
-		<h2>No accounts yet</h2>
+		<h1>No accounts yet</h1>
 		<p>
 			<a href="/register">Create the first one</a>
 		</p>
@@ -98,14 +96,28 @@
 </LoginShell>
 
 <style>
+	.links {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		margin: 0;
+		padding: 1rem 0 0;
+		list-style: none;
+		font-size: 0.875rem;
+	}
+
+	/* a third link, which opens */
 	.legacy {
-		margin-top: 1.75rem;
-		padding-top: 1.25rem;
-		border-top: 1px solid var(--accent2);
+		margin-top: 0.5rem;
 		& summary {
+			width: fit-content;
 			font-size: 0.875rem;
 			color: var(--primary-text);
+			list-style: none;
 			cursor: pointer;
+			&::-webkit-details-marker {
+				display: none;
+			}
 		}
 	}
 </style>

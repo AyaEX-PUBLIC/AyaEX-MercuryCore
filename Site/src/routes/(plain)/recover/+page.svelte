@@ -18,8 +18,8 @@
 	description="Recover your {data.siteName} account." />
 
 
-<LoginShell name={data.siteName}>
-	<h2>Recover your account</h2>
+<LoginShell mark="recover">
+	<h1>Recover your account</h1>
 	<p>
 		Don't yet have an account?
 		<a href="/register">Register</a>

@@ -7,11 +7,14 @@
 	import { newPhrase, normalise, phraseLength } from "$lib/phrase"
 
 	const {
+		title = false,
 		action = "Continue",
 		busy = false,
 		error = "",
 		oncomplete
 	}: {
+		/** Head each step with a page title, instead of a small label */
+		title?: boolean
 		/** Label for the final button */
 		action?: string
 		busy?: boolean
@@ -61,7 +64,11 @@
 </script>
 
 {#if step === "show"}
-	<div class="eyebrow pb-2">Your recovery phrase</div>
+	{#if title}
+		<h1 class="pb-8">Your recovery phrase</h1>
+	{:else}
+		<div class="eyebrow pb-2">Your recovery phrase</div>
+	{/if}
 	<div class="phrase">
 		<div class={["words", { hidden: !revealed }]} aria-hidden={!revealed}>
 			{#each words as word, i}
@@ -119,7 +126,11 @@
 	</button>
 {:else}
 	<form onsubmit={finish}>
-		<div class="eyebrow pb-2">Check your phrase</div>
+		{#if title}
+			<h1 class="pb-3">Check your phrase</h1>
+		{:else}
+			<div class="eyebrow pb-2">Check your phrase</div>
+		{/if}
 		<p class="grey-text text-sm">
 			Type these words from what you wrote down, to make sure it's right.
 		</p>
